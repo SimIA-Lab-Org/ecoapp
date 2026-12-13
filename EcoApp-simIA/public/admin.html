@@ -916,10 +916,14 @@
           <span id="proto-editando-texto">Editando protocolo</span>
         </div>
 
-        <!-- 1. Nombre y nivel -->
+        <!-- 1. Caso, nombre y nivel -->
+        <div class="campo">
+          <label for="proto-caso">Caso clínico</label>
+          <select id="proto-caso"><option value="">— Elige el caso —</option></select>
+        </div>
         <div class="campo">
           <label for="proto-nombre">Nombre del protocolo</label>
-          <input type="text" id="proto-nombre" placeholder="Ej: FAST en trauma abdominal" maxlength="120" autocomplete="off">
+          <input type="text" id="proto-nombre" placeholder="Se pone el nombre del caso" maxlength="120" autocomplete="off">
         </div>
         <div class="campo">
           <label>Nivel</label>
@@ -928,11 +932,6 @@
             <button type="button" class="seg-btn" data-valor="medio">Medio</button>
             <button type="button" class="seg-btn" data-valor="avanzado">Avanzado</button>
           </div>
-        </div>
-        <div class="campo">
-          <label for="proto-caso">Empezar desde un caso clínico (opcional)</label>
-          <select id="proto-caso"><option value="">— Ninguno —</option></select>
-          <span class="campo-ayuda">Si eliges un caso, los pasos y los hallazgos se rellenan solos con sus zonas y vídeos.</span>
         </div>
 
         <!-- 2. Pasos -->
@@ -1876,10 +1875,21 @@
       const z = protoCatalogo.find(x => x.zona === zona);
       return z ? z.titulo : zona;
     }
-    // Hallazgos posibles de una zona = nombres de sus vídeos (sin repetir)
+    // Quita del principio del nombre del vídeo las palabras que ya dice la zona:
+    // "Pulmonar Apical Derecho Lineas B" en la zona "Pulmonar apical derecho" → "Lineas B"
+    const normal = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    function nombreCorto(nombre, zona) {
+      const palabrasZona = new Set(normal(tituloZona(zona) + ' ' + zona.replace(/-/g, ' ')).split(/[^a-z0-9]+/).filter(Boolean));
+      const palabras = String(nombre).trim().split(/\s+/);
+      let i = 0;
+      while (i < palabras.length - 1 && palabrasZona.has(normal(palabras[i]).replace(/[^a-z0-9]/g, ''))) i++;
+      const corto = palabras.slice(i).join(' ');
+      return corto.charAt(0).toUpperCase() + corto.slice(1);
+    }
+    // Hallazgos posibles de una zona = nombres (cortos) de sus vídeos, sin repetir
     function hallazgosZona(zona) {
       const z = protoCatalogo.find(x => x.zona === zona);
-      return z ? [...new Set(z.clips.map(c => c.nombre).filter(Boolean))] : [];
+      return z ? [...new Set(z.clips.map(c => c.nombre).filter(Boolean).map(n => nombreCorto(n, zona)))] : [];
     }
     // Ventana por defecto: el nombre de la zona (se puede cambiar con el lápiz)
     function ventanaPorDefecto(zona) {
@@ -1908,7 +1918,7 @@
       const sel = document.getElementById('proto-caso');
       const actual = sel.value;
       try { protoCasos = await fetch('/api/admin/casos').then(r => r.json()); } catch (e) { protoCasos = []; }
-      sel.innerHTML = '<option value="">— Ninguno —</option>' +
+      sel.innerHTML = '<option value="">— Elige el caso —</option>' +
         protoCasos.map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('');
       sel.value = protoCasos.some(c => c.id === actual) ? actual : '';
     }
@@ -2140,21 +2150,16 @@
       renderProtocoloPasos();
     });
 
-    // ── Empezar desde un caso clínico ──────────────────────────────
+    // ── Caso clínico: el protocolo toma su nombre (los pasos los crea el médico) ──
+    let nombreDesdeCaso = '';   // último nombre puesto automáticamente
     document.getElementById('proto-caso').addEventListener('change', e => {
       const caso = protoCasos.find(c => c.id === e.target.value);
-      if (!caso) return;
-      if (protoPasos.length && !confirm('¿Sustituir los pasos actuales por los del caso clínico?')) return;
-      const vistas = new Set();
-      protoPasos = [];
-      (caso.clips || []).forEach(c => {
-        if (!c.zona || vistas.has(c.zona)) return;
-        vistas.add(c.zona);
-        protoPasos.push(crearPasoZona(c.zona, c.nombre));
-      });
-      if (!document.getElementById('proto-nombre').value.trim()) document.getElementById('proto-nombre').value = caso.nombre;
-      protoEditandoTexto = protoEditandoVentana = -1;
-      renderProtocoloPasos();
+      const inp  = document.getElementById('proto-nombre');
+      // Solo se cambia si el médico no ha escrito un nombre propio
+      if (!inp.value.trim() || inp.value === nombreDesdeCaso) {
+        nombreDesdeCaso = caso ? caso.nombre : '';
+        inp.value = nombreDesdeCaso;
+      }
     });
 
     // ── Diagnóstico final ──────────────────────────────────────────
@@ -2205,6 +2210,10 @@
         const c = JSON.parse(JSON.stringify(x));
         c.ventana  = c.ventana  && c.ventana.evaluar  ? c.ventana  : { evaluar: false, esperada: '', obligatoria: false };
         c.hallazgo = c.hallazgo && c.hallazgo.evaluar ? c.hallazgo : { evaluar: false, esperado: '', obligatorio: false };
+        if (c.zona && c.hallazgo.evaluar) {
+          const corto = nombreCorto(c.hallazgo.esperado, c.zona);
+          if (hallazgosZona(c.zona).includes(corto)) c.hallazgo.esperado = corto;
+        }
         return c;
       });
       protoEditandoTexto = protoEditandoVentana = -1;
@@ -2218,6 +2227,7 @@
 
     function limpiarFormularioProtocolo() {
       protoEditandoId = null;
+      nombreDesdeCaso = '';
       rellenarFormularioProtocolo({ nivel: 'basico', tipo: 'entrenamiento', ordenObligatorio: true, pasos: [] });
       document.getElementById('proto-msg').textContent = '';
       document.getElementById('proto-editando-aviso').classList.remove('visible');
@@ -2256,6 +2266,7 @@
       if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 
       const datos = leerFormularioProtocolo();
+      if (!datos.casoId) { error('Elige el caso clínico'); document.getElementById('proto-caso').focus(); return; }
       if (!datos.nombre) { error('Ponle un nombre al protocolo'); document.getElementById('proto-nombre').focus(); return; }
       if (datos.pasos.length === 0) { error('Toca al menos una zona de la silueta para añadir un paso'); return; }
       const sinHallazgo = datos.pasos.findIndex(p => p.hallazgo.evaluar && !p.hallazgo.esperado);

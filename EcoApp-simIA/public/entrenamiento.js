@@ -67,6 +67,28 @@ function borrarLocal() {
   try { localStorage.removeItem(CLAVE_GUARDADO); } catch (e) {}
 }
 
+// ── Avisar al control: protocolo, pasos marcados y crono ──────────
+// El servidor se lo pasa SOLO al control (para guiar al instructor y
+// mostrarle el tiempo). El alumno no recibe nada de esto.
+function enviarEstadoControl() {
+  if (!ev) { socket.emit('evaluacion-estado', null); return; }
+  const p = ev.protocolo;
+  socket.emit('evaluacion-estado', {
+    activa:     !ev.finalizada,
+    finalizada: !!ev.finalizada,
+    nombre:     p.nombre,
+    alumnoId:   ev.alumnoId,
+    casoId:     p.casoId || null,
+    ordenObligatorio: !!p.ordenObligatorio,
+    tiempoMaxMin: (p.criterios || {}).tiempoMaxMin || null,
+    seg:        ev.seg,
+    corriendo:  !!ev.corriendo && !ev.finalizada,
+    pasos: p.pasos.map((x, i) => ({ n: i + 1, zona: x.zona || null, texto: x.texto, estado: ev.pasos[x.id].estado }))
+  });
+}
+// Si se corta la conexión y vuelve, reenviar el estado (tras volver a unirse a la sala)
+socket.on('connect', () => { if (ev) enviarEstadoControl(); });
+
 // ════════════════════════════════════════════════════════════════
 // 1. CONFIGURACIÓN
 // ════════════════════════════════════════════════════════════════
@@ -182,6 +204,7 @@ function entrarEvaluacion() {
   arrancarCrono();
   mostrarPantalla('pantalla-eval');
   pintarInfoClip();
+  enviarEstadoControl();
 }
 
 // ── Crono ──────────────────────────────────────────────────────────
@@ -192,6 +215,7 @@ function arrancarCrono() {
     ev.seg++;
     pintarCrono();
     if (ev.seg % 5 === 0) guardarLocal();
+    if (ev.seg % 10 === 0) enviarEstadoControl();
   }, 1000);
   pintarCrono();
 }
@@ -208,6 +232,7 @@ $('btn-crono').addEventListener('click', () => {
   ev.corriendo = !ev.corriendo;
   pintarCrono();
   guardarLocal();
+  enviarEstadoControl();
 });
 
 // ── Checklist ─────────────────────────────────────────────────────
@@ -294,6 +319,7 @@ function marcar(pasoId, campo, valor) {
   }
   guardarLocal();
   renderPasos();
+  if (campo === 'estado') enviarEstadoControl();
 }
 
 function renderDiagnostico() {
@@ -344,6 +370,7 @@ function autoMarcar(info) {
   r.auto         = true;
   r.t            = ev.seg;
   guardarLocal();
+  enviarEstadoControl();
   toast(saltados.length
     ? `Paso ${idx + 1} fuera de orden (faltaba el ${pasosProto.indexOf(saltados[0]) + 1})`
     : `Paso ${idx + 1} marcado como hecho`);
@@ -404,6 +431,7 @@ $('btn-finalizar').addEventListener('click', () => {
   ev.fin        = new Date().toISOString();
   guardarLocal();
   pintarCrono();
+  enviarEstadoControl();
   mostrarResultado();
 });
 
@@ -456,6 +484,7 @@ $('btn-nueva').addEventListener('click', () => {
   if (!confirm('¿Empezar una nueva evaluación? Si no has descargado el PDF o los datos, se perderán.')) return;
   borrarLocal();
   ev = null;
+  enviarEstadoControl();
   pintarCrono();
   $('inp-alumno').value = '';
   actualizarConfig();

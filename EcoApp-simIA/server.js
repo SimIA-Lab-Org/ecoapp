@@ -788,7 +788,10 @@ function obtenerOcrearSala(salaId) {
       estado: { clip: null, congelado: false, negro: false },
       // Datos del clip que SOLO recibe el evaluador (zona, nombre, patológico).
       // Se guardan aparte de "estado" para que nunca lleguen al alumno.
-      infoClip: null
+      infoClip: null,
+      // Evaluación en curso (protocolo, pasos marcados y crono) que manda la
+      // pantalla de evaluación. SOLO la recibe el control, nunca el alumno.
+      evaluacion: null
     };
   }
   return salas[salaId];
@@ -831,6 +834,7 @@ io.on('connection', (socket) => {
     socket.emit('unirse-resultado', { ok: true });
     socket.emit('estado-inicial', sala.estado);
     if (rol === 'entrenamiento') socket.emit('info-clip', sala.infoClip);
+    if (rol === 'control')       socket.emit('evaluacion-estado', sala.evaluacion);
 
     // Control y eco se avisan entre sí (como antes)
     if (rol === 'control' || rol === 'eco') {
@@ -871,6 +875,35 @@ io.on('connection', (socket) => {
     } : null;
     salas[salaId].infoClip = limpio;
     if (salas[salaId].entrenamiento) io.to(salas[salaId].entrenamiento).emit('info-clip', limpio);
+  });
+
+  // La pantalla de evaluación manda su estado (protocolo, pasos, crono).
+  // Se reenvía solo al control para que guíe al instructor y muestre el tiempo.
+  socket.on('evaluacion-estado', (datos) => {
+    const salaId = socket.data.sala;
+    if (!salaId || !salas[salaId] || socket.data.rol !== 'entrenamiento') return;
+    let limpio = null;
+    if (datos && Array.isArray(datos.pasos)) {
+      limpio = {
+        activa:      !!datos.activa,
+        finalizada:  !!datos.finalizada,
+        nombre:      String(datos.nombre || '').slice(0, 120),
+        alumnoId:    String(datos.alumnoId || '').slice(0, 40),
+        casoId:      datos.casoId ? String(datos.casoId).slice(0, 60) : null,
+        ordenObligatorio: !!datos.ordenObligatorio,
+        tiempoMaxMin: Number(datos.tiempoMaxMin) > 0 ? Number(datos.tiempoMaxMin) : null,
+        seg:         Math.max(0, Math.floor(Number(datos.seg) || 0)),
+        corriendo:   !!datos.corriendo,
+        pasos: datos.pasos.slice(0, 100).map(p => ({
+          n:      Number(p.n) || 0,
+          zona:   p.zona ? String(p.zona).slice(0, 60) : null,
+          texto:  String(p.texto || '').slice(0, 300),
+          estado: p.estado === 'ok' || p.estado === 'fallo' ? p.estado : null
+        }))
+      };
+    }
+    salas[salaId].evaluacion = limpio;
+    if (salas[salaId].control) io.to(salas[salaId].control).emit('evaluacion-estado', limpio);
   });
 
   socket.on('congelar', (valor) => {

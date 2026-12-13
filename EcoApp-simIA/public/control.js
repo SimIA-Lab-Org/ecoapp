@@ -17,8 +17,10 @@ let congelado      = false;
 let filtroActivo   = null; // nombre del clip preseleccionado, o null = todos
 let casoActivo     = null; // caso clínico activo, o null
 let casoClipsEmitidos = []; // ids de clips ya emitidos en el caso activo
-let segundos       = 0;
-let timerInterval  = null;
+let inicioSesion   = null; // momento del primer vídeo emitido (reloj sin evaluación)
+let evaluacion     = null; // estado que manda la pantalla de evaluación (o null)
+let evalRecibido   = 0;    // cuándo llegó (para que el reloj siga corriendo aquí)
+let casosDisponibles = []; // casos clínicos (para activar el del protocolo)
 
 // ── DOM ────────────────────────────────────────────────────────────
 const siluetaWrap   = document.getElementById('silueta-wrap');
@@ -110,6 +112,14 @@ async function construirMenuFiltro() {
 
   let casos = [];
   try { casos = await fetch('/api/casos').then(r => r.json()); } catch(e) {}
+  casosDisponibles = casos;
+  // Si ya había una evaluación en marcha al cargar, activar su caso cuando acaben de llegar los casos
+  setTimeout(() => {
+    if (evaluacion && evaluacion.activa && evaluacion.casoId && !casoActivo) {
+      const caso = casos.find(c => c.id === evaluacion.casoId);
+      if (caso) { aplicarCaso(caso); pintarGuia(); }
+    }
+  }, 0);
 
   if (casos.length > 0) {
     casosWrap.style.display = '';
@@ -181,6 +191,7 @@ function actualizarPanelCaso() {
   // Actualizar indicadores sobre los probes
   // Primero limpiar todos
   document.querySelectorAll('.probe-indicator').forEach(el => el.remove());
+  if (evaluacion && evaluacion.pasos.length) return;   // con protocolo se usan los números
 
   // Añadir indicador a cada probe que tenga clip en el caso
   document.querySelectorAll('.probe').forEach(btn => {
@@ -286,7 +297,11 @@ document.querySelectorAll('.probe').forEach(btn => {
         emitirClip(clip, datos || { zona, titulo: clipCaso.zona_titulo, clips: [clip] });
         if (!casoClipsEmitidos.includes(clipCaso.id)) casoClipsEmitidos.push(clipCaso.id);
         actualizarPanelCaso();
+        return;
       }
+      // El caso no tiene vídeo en esta zona: se elige en el desplegable normal
+      if (zonaActiva === zona && dropdown.classList.contains('visible')) { cerrarDropdown(); return; }
+      abrirDropdown(zona, btn);
       return;
     }
 
@@ -434,15 +449,8 @@ function emitirClip(clip, datos) {
   nowPlayingTit.textContent = `${datos.titulo} · ${clip.nombre}`;
   nowPlaying.classList.add('visible');
 
-  // Temporizador
-  segundos = 0;
-  clearInterval(timerInterval);
-  timerInterval = setInterval(() => {
-    segundos++;
-    const m = String(Math.floor(segundos / 60)).padStart(2, '0');
-    const s = String(segundos % 60).padStart(2, '0');
-    timerEl.textContent = `${m}:${s}`;
-  }, 1000);
+  // Reloj: empieza con el primer vídeo y ya no vuelve a 0
+  if (!inicioSesion) inicioSesion = Date.now();
 
   renderDropdownClips(datos);
 }
@@ -471,8 +479,6 @@ function detener() {
   actualizarColorProbes();
   socket.emit('cambiar-clip', null);
   nowPlaying.classList.remove('visible');
-  clearInterval(timerInterval);
-  timerEl.textContent = '00:00';
 
   // El botón pasa a "Reanudar" solo si hay un clip guardado que retomar
   if (ultimoClip) {
@@ -530,6 +536,119 @@ socket.on('companero-estado', (datos) => {
     connDot.classList.remove('on');
     connTexto.textContent = 'Desconectado';
   }
+});
+
+// ── Reloj ──────────────────────────────────────────────────────────
+// Con evaluación en marcha: el mismo crono que el evaluador (o lo que queda,
+// si el protocolo tiene tiempo máximo). Sin evaluación: tiempo desde el
+// primer vídeo emitido. Nunca vuelve a 0 al cambiar de vídeo.
+function mmss(seg) {
+  seg = Math.max(0, Math.floor(seg));
+  return String(Math.floor(seg / 60)).padStart(2, '0') + ':' + String(seg % 60).padStart(2, '0');
+}
+function pintarReloj() {
+  timerEl.className = 'timer';
+  if (evaluacion) {
+    const seg = evaluacion.seg + (evaluacion.corriendo ? (Date.now() - evalRecibido) / 1000 : 0);
+    timerEl.classList.add('eval');
+    if (!evaluacion.corriendo && !evaluacion.finalizada) timerEl.classList.add('pausado');
+    if (evaluacion.tiempoMaxMin) {
+      const queda = evaluacion.tiempoMaxMin * 60 - seg;
+      if (queda < 0) { timerEl.textContent = '+' + mmss(-queda); timerEl.classList.add('excedido'); }
+      else { timerEl.textContent = 'Quedan ' + mmss(queda); if (queda <= 60) timerEl.classList.add('poco'); }
+    } else {
+      timerEl.textContent = mmss(seg);
+    }
+    if (!evaluacion.corriendo && !evaluacion.finalizada) timerEl.textContent += ' · pausa';
+    timerEl.title = 'Tiempo de la evaluación';
+    return;
+  }
+  timerEl.textContent = inicioSesion ? mmss((Date.now() - inicioSesion) / 1000) : '00:00';
+  timerEl.title = 'Tiempo desde el primer vídeo';
+}
+setInterval(pintarReloj, 500);
+
+// ── Guía del protocolo ─────────────────────────────────────────────
+// Cuando el evaluador empieza, aquí se activa el caso clínico del
+// protocolo, se numeran los iconos en orden y se resalta el siguiente.
+const guiaEl       = document.getElementById('guia');
+const guiaEtq      = document.getElementById('guia-etq');
+const guiaPaso     = document.getElementById('guia-paso');
+const guiaProgreso = document.getElementById('guia-progreso');
+
+function tituloDeZona(zona) {
+  const z = catalogoZonas.find(x => x.zona === zona);
+  if (z) return z.titulo;
+  const b = document.querySelector(`.probe[data-zona="${zona}"]`);
+  return b ? b.title : zona;
+}
+
+function pintarGuia() {
+  document.querySelectorAll('.probe-orden').forEach(el => el.remove());
+  document.querySelectorAll('.probe.siguiente').forEach(el => el.classList.remove('siguiente'));
+
+  if (!evaluacion || !evaluacion.pasos.length) {
+    guiaEl.classList.remove('visible', 'terminado');
+    if (casoActivo) actualizarPanelCaso();
+    return;
+  }
+  const pasos     = evaluacion.pasos;
+  const hechos    = pasos.filter(p => p.estado).length;
+  const siguiente = evaluacion.finalizada ? null : pasos.find(p => !p.estado);
+
+  // Números sobre los iconos (✓ verde / ✗ roja cuando ya está hecho)
+  pasos.forEach(p => {
+    if (!p.zona) return;
+    const btn = document.querySelector(`.probe[data-zona="${p.zona}"]`);
+    if (!btn) return;
+    const n = document.createElement('div');
+    n.className = 'probe-orden' + (p.estado ? ' ' + p.estado : '');
+    n.textContent = p.estado === 'ok' ? '✓' : p.estado === 'fallo' ? '✗' : p.n;
+    btn.appendChild(n);
+    if (siguiente && siguiente === p) btn.classList.add('siguiente');
+  });
+
+  // Aviso de arriba
+  guiaEl.classList.add('visible');
+  guiaEl.classList.toggle('terminado', !siguiente);
+  guiaProgreso.textContent = `${hechos}/${pasos.length}`;
+  if (evaluacion.finalizada) {
+    guiaEtq.textContent = 'Evaluación finalizada';
+    guiaPaso.textContent = evaluacion.nombre;
+  } else if (siguiente) {
+    guiaEtq.textContent = `Siguiente · ${evaluacion.nombre}`;
+    guiaPaso.textContent = `${siguiente.n}. ${siguiente.zona ? tituloDeZona(siguiente.zona) : siguiente.texto}` +
+      (siguiente.zona ? '' : ' (sin zona)');
+  } else {
+    guiaEtq.textContent = evaluacion.nombre;
+    guiaPaso.textContent = 'Todos los pasos hechos';
+  }
+}
+
+socket.on('evaluacion-estado', (datos) => {
+  const antes = evaluacion;
+  const ahora = Date.now();
+  // Si el reloj ya iba bien (diferencia < 1,5 s), se mantiene el de aquí para que no dé saltos
+  if (antes && datos && antes.corriendo && datos.corriendo) {
+    const estimado = antes.seg + (ahora - evalRecibido) / 1000;
+    if (Math.abs(datos.seg - estimado) < 1.5) datos.seg = estimado;
+  }
+  evaluacion   = datos && (datos.activa || datos.finalizada) ? datos : null;
+  evalRecibido = ahora;
+
+  // Al empezar una evaluación nueva: activar su caso clínico (si existe)
+  const empieza = evaluacion && evaluacion.activa && (!antes || antes.nombre !== evaluacion.nombre || antes.alumnoId !== evaluacion.alumnoId);
+  if (empieza && evaluacion.casoId) {
+    const activar = () => {
+      const caso = casosDisponibles.find(c => c.id === evaluacion.casoId);
+      if (caso && (!casoActivo || casoActivo.id !== caso.id)) aplicarCaso(caso);
+      pintarGuia();
+    };
+    if (casosDisponibles.length) activar();
+    else setTimeout(activar, 1500);   // por si el catálogo aún se está cargando
+  }
+  pintarGuia();
+  pintarReloj();
 });
 
 // ── Salir / cerrar sesión ──────────────────────────────────────────

@@ -76,6 +76,56 @@
     .conn-dot { width: 7px; height: 7px; border-radius: 50%; background: #ccc; transition: background 0.3s; }
     .conn-dot.on { background: #3aaa5e; }
     .timer { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 34px; }
+    /* Cronómetro de la evaluación (mismo tiempo que ve el evaluador) */
+    .timer.eval     { font-size: 15px; font-weight: 700; color: var(--teal); }
+    .timer.pausado  { color: var(--amber); }
+    .timer.poco     { color: #b05a00; }
+    .timer.excedido { color: var(--red); }
+
+    .timer { white-space: nowrap; }
+    /* Móvil: cabecera compacta para que quepa el cronómetro */
+    @media (max-width: 480px) {
+      .header { padding: 8px 10px; gap: 8px; }
+      .header-back { white-space: nowrap; padding: 4px 4px; }
+      .header-title { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+      #conn-texto { display: none; }
+      .timer.eval { font-size: 14px; }
+    }
+
+    /* ── GUÍA DEL PROTOCOLO ── */
+    .guia {
+      display: none; align-items: center; gap: 10px;
+      padding: 8px 14px;
+      background: var(--teal-l);
+      border-bottom: 0.5px solid var(--border);
+      flex-shrink: 0;
+    }
+    .guia.visible { display: flex; }
+    .guia.terminado { background: #eceef1; }
+    .guia-info { flex: 1; min-width: 0; line-height: 1.25; }
+    .guia-etq { display: block; font-size: 10px; font-weight: 600; color: var(--teal); text-transform: uppercase; letter-spacing: 0.05em; }
+    .guia.terminado .guia-etq { color: var(--muted); }
+    .guia-paso { display: block; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .guia-progreso { font-size: 12px; font-weight: 700; color: var(--teal); background: white; border-radius: 20px; padding: 3px 10px; flex-shrink: 0; }
+
+    /* Número de orden sobre cada icono del protocolo */
+    .probe-orden {
+      position: absolute; top: -7px; right: -7px;
+      min-width: 22px; height: 22px; padding: 0 5px;
+      border-radius: 11px; border: 2px solid white;
+      background: #111; color: white;
+      font-size: 11px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 11; pointer-events: none;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+    .probe-orden.ok    { background: var(--green); }
+    .probe-orden.fallo { background: var(--red); }
+    .probe.siguiente { animation: latido 1.4s ease-in-out infinite; border-color: var(--teal); }
+    @keyframes latido {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(13,107,83,0.55), 0 2px 10px rgba(0,0,0,0.15); }
+      50%      { box-shadow: 0 0 0 10px rgba(13,107,83,0), 0 2px 10px rgba(0,0,0,0.15); }
+    }
 
     /* ── MAIN: silueta grande y centrada ── */
     .main {
@@ -599,6 +649,15 @@
 
     </div>
   </header>
+
+  <!-- Guía del protocolo: aparece cuando el evaluador empieza una evaluación -->
+  <div class="guia" id="guia">
+    <div class="guia-info">
+      <span class="guia-etq" id="guia-etq">Siguiente</span>
+      <span class="guia-paso" id="guia-paso"></span>
+    </div>
+    <span class="guia-progreso" id="guia-progreso"></span>
+  </div>
 
   <main class="main">
     <div class="silueta-panel">

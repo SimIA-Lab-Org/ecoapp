@@ -272,7 +272,6 @@ function renderPasos() {
       (r.estado === 'ok' ? ' hecho-ok' : r.estado === 'fallo' ? ' hecho-fallo' : '');
 
     const tags = [];
-    if (r.auto)         tags.push('<span class="tag tag-auto">Auto</span>');
     if (r.fueraDeOrden) tags.push('<span class="tag tag-orden">Fuera de orden</span>');
 
     let html = `

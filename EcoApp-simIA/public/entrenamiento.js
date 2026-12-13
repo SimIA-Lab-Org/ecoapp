@@ -82,6 +82,7 @@ function enviarEstadoControl() {
     ordenObligatorio: !!p.ordenObligatorio,
     tiempoMaxMin: (p.criterios || {}).tiempoMaxMin || null,
     seg:        ev.seg,
+    iniciado:   ev.iniciado !== false,
     corriendo:  !!ev.corriendo && !ev.finalizada,
     pasos: p.pasos.map((x, i) => ({ n: i + 1, zona: x.zona || null, texto: x.texto, estado: ev.pasos[x.id].estado }))
   });
@@ -158,7 +159,8 @@ function nuevaEvaluacion(protocolo, alumnoId) {
     inicio: new Date().toISOString(),
     fin: null,
     seg: 0,
-    corriendo: true,
+    corriendo: false,   // el crono no cuenta hasta que el evaluador pulsa "Empezar crono"
+    iniciado: false,
     pasos,
     diagnostico: null,
     observaciones: '',
@@ -194,6 +196,7 @@ $('btn-descartar').addEventListener('click', () => {
 // 2. EVALUACIÓN
 // ════════════════════════════════════════════════════════════════
 function entrarEvaluacion() {
+  if (ev.iniciado === undefined) ev.iniciado = ev.seg > 0;   // evaluaciones guardadas con la versión anterior
   $('info-alumno').textContent   = ev.alumnoId;
   $('info-protocolo').textContent = ev.protocolo.nombre;
   $('inp-observaciones').value   = ev.observaciones || '';
@@ -224,12 +227,17 @@ function pintarCrono() {
   if (!ev) { c.textContent = '00:00'; c.className = 'crono'; return; }
   c.textContent = mmss(ev.seg);
   const max = ev.protocolo.criterios && ev.protocolo.criterios.tiempoMaxMin;
-  c.className = 'crono' + (!ev.corriendo && !ev.finalizada ? ' pausado' : '') + (max && ev.seg > max * 60 ? ' excedido' : '');
-  $('btn-crono').innerHTML = ev.corriendo ? SVG_PAUSA + ' Pausar crono' : SVG_PLAY + ' Reanudar crono';
+  c.className = 'crono' + (!ev.iniciado ? ' sin-iniciar' : (!ev.corriendo && !ev.finalizada ? ' pausado' : '')) + (max && ev.seg > max * 60 ? ' excedido' : '');
+  const b = $('btn-crono');
+  b.classList.toggle('btn-primario', !ev.iniciado);
+  b.innerHTML = !ev.iniciado ? SVG_PLAY + ' Empezar crono'
+              : ev.corriendo ? SVG_PAUSA + ' Pausar crono'
+              : SVG_PLAY + ' Reanudar crono';
 }
 $('btn-crono').addEventListener('click', () => {
   if (!ev) return;
-  ev.corriendo = !ev.corriendo;
+  if (!ev.iniciado) { ev.iniciado = true; ev.corriendo = true; }   // primera vez: empieza a contar
+  else ev.corriendo = !ev.corriendo;
   pintarCrono();
   guardarLocal();
   enviarEstadoControl();

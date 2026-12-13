@@ -894,6 +894,7 @@ io.on('connection', (socket) => {
         ordenObligatorio: !!datos.ordenObligatorio,
         tiempoMaxMin: Number(datos.tiempoMaxMin) > 0 ? Number(datos.tiempoMaxMin) : null,
         seg:         Math.max(0, Math.floor(Number(datos.seg) || 0)),
+        iniciado:    datos.iniciado !== false,
         corriendo:   !!datos.corriendo,
         pasos: datos.pasos.slice(0, 100).map(p => ({
           n:      Number(p.n) || 0,

@@ -550,8 +550,10 @@ function pintarReloj() {
   timerEl.className = 'timer';
   if (evaluacion) {
     const seg = evaluacion.seg + (evaluacion.corriendo ? (Date.now() - evalRecibido) / 1000 : 0);
+    const sinEmpezar = evaluacion.iniciado === false;
     timerEl.classList.add('eval');
-    if (!evaluacion.corriendo && !evaluacion.finalizada) timerEl.classList.add('pausado');
+    if (sinEmpezar) timerEl.classList.add('sin-iniciar');
+    else if (!evaluacion.corriendo && !evaluacion.finalizada) timerEl.classList.add('pausado');
     if (evaluacion.tiempoMaxMin) {
       const queda = evaluacion.tiempoMaxMin * 60 - seg;
       if (queda < 0) { timerEl.textContent = '+' + mmss(-queda); timerEl.classList.add('excedido'); }
@@ -559,7 +561,8 @@ function pintarReloj() {
     } else {
       timerEl.textContent = mmss(seg);
     }
-    if (!evaluacion.corriendo && !evaluacion.finalizada) timerEl.textContent += ' · pausa';
+    if (sinEmpezar) timerEl.textContent += ' · sin empezar';
+    else if (!evaluacion.corriendo && !evaluacion.finalizada) timerEl.textContent += ' · pausa';
     timerEl.title = 'Tiempo de la evaluación';
     return;
   }

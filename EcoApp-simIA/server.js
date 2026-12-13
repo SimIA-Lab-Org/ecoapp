@@ -700,7 +700,8 @@ function normalizarProtocolo(body) {
       descripcion: texto(body.descripcion),
       casoId:      texto(body.casoId, 60) || null,
       nivel:       NIVELES.includes(body.nivel) ? body.nivel : 'basico',
-      tipo:        TIPOS.includes(body.tipo) ? body.tipo : 'entrenamiento',
+      // 'simulacion' = solo en sesiones con instructor; 'entrenamiento' = también autoentrenamiento
+      tipo:        TIPOS.includes(body.tipo) ? body.tipo : 'simulacion',
       ordenObligatorio: !!body.ordenObligatorio,
       pasos,
       // Diagnóstico global del caso (se pregunta una vez al final)

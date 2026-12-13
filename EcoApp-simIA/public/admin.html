@@ -633,229 +633,168 @@
     }
 
     /* ── PROTOCOLOS ── */
-    .campo input[type="number"],
-    .campo textarea {
-      padding: 10px 12px;
-      border: 0.5px solid var(--border);
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      width: 100%;
+    .campo input[type="number"], .campo textarea {
+      padding: 10px 12px; border: 0.5px solid var(--border); border-radius: 10px;
+      font-size: 15px; font-family: var(--font); background: var(--bg); color: var(--text); width: 100%;
     }
     .campo textarea { resize: vertical; min-height: 60px; }
-    .campo input[type="number"]:focus,
-    .campo textarea:focus { outline: none; border-color: var(--teal); background: var(--surface); }
+    .campo input[type="number"]:focus, .campo textarea:focus { outline: none; border-color: var(--teal); background: var(--surface); }
     .campo-fila { display: flex; gap: 10px; flex-wrap: wrap; }
-    .campo-fila > .campo { flex: 1; min-width: 140px; }
-    .campo-ayuda { font-size: 11px; color: var(--muted); line-height: 1.4; }
+    .campo-fila > .campo { flex: 1; min-width: 130px; }
+    .campo-ayuda { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    #card-protocolos .campo input[type="text"], #card-protocolos .campo select { font-size: 16px; padding: 12px; }
 
-    .proto-bloque {
-      border-top: 0.5px solid var(--border);
-      padding-top: 14px;
-      margin-top: 6px;
-      margin-bottom: 12px;
-    }
-    .proto-bloque-titulo {
-      font-size: 11px; font-weight: 600; color: var(--muted);
-      text-transform: uppercase; letter-spacing: 0.05em;
-      margin-bottom: 10px;
-    }
+    .pe-bloque { border-top: 0.5px solid var(--border); padding-top: 16px; margin-top: 4px; margin-bottom: 16px; }
+    .pe-bloque-titulo { font-size: 15px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+    .pe-bloque-sub { font-size: 13px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
 
-    /* Selector segmentado (nivel / tipo) */
-    .seg {
-      display: flex;
-      background: var(--bg);
-      border: 0.5px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 3px;
-    }
+    /* Selector segmentado */
+    .seg { display: flex; background: var(--bg); border: 0.5px solid var(--border); border-radius: 12px; padding: 3px; gap: 3px; }
     .seg-btn {
-      flex: 1;
-      padding: 9px 6px;
-      border: none;
-      border-radius: 8px;
-      background: none;
-      font-size: 13px;
-      font-weight: 500;
-      font-family: var(--font);
-      color: var(--muted);
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
+      flex: 1; min-height: 42px; padding: 8px 6px; border: none; border-radius: 9px; background: none;
+      font-size: 14px; font-weight: 500; font-family: var(--font); color: var(--muted); cursor: pointer;
     }
     .seg-btn.activa { background: var(--surface); color: var(--teal); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
 
-    /* Checklist de pasos */
-    .pasos-lista { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
-    .paso-row {
-      display: flex; align-items: center; gap: 8px;
-      padding: 8px 8px 8px 10px;
-      border: 0.5px solid var(--border);
-      border-radius: 12px;
-      background: var(--bg);
-    }
-    .paso-num {
-      width: 24px; height: 24px; border-radius: 50%;
-      background: var(--teal-l); color: var(--teal);
-      font-size: 12px; font-weight: 700;
+    /* Silueta táctil */
+    .sil-marco { background: var(--bg); border-radius: 16px; padding: 10px; display: flex; justify-content: center; }
+    .sil-wrap { position: relative; width: min(100%, 330px); aspect-ratio: 250 / 387; }
+    .sil-wrap > img { width: 100%; height: 100%; display: block; user-select: none; pointer-events: none; }
+    .sil-zona {
+      position: absolute; width: 42px; height: 42px; border-radius: 50%;
+      border: 2.5px solid var(--teal); background: white;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
       display: flex; align-items: center; justify-content: center;
-      flex-shrink: 0;
+      transform: translate(-50%, -50%); cursor: pointer; padding: 0;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
     }
-    .paso-cuerpo { flex: 1; min-width: 0; }
-    .paso-texto { font-size: 13px; color: var(--text); line-height: 1.35; word-break: break-word; }
-    .paso-zona {
-      display: inline-flex; align-items: center; gap: 4px;
-      font-size: 11px; color: var(--teal); margin-top: 3px;
+    .sil-zona img { width: 26px; height: 26px; object-fit: contain; pointer-events: none; }
+    .sil-zona.usada { background: var(--teal); }
+    .sil-zona.usada img { filter: brightness(0) invert(1); }
+    .sil-num {
+      position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 5px;
+      border-radius: 11px; background: #111; color: white; border: 2px solid white;
+      font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+      pointer-events: none;
     }
-    .paso-zona svg { flex-shrink: 0; }
-    /* En móvil los botones van debajo del texto para no estrecharlo */
-    @media (max-width: 560px) {
-      .paso-row { flex-wrap: wrap; row-gap: 6px; }
-      .paso-cuerpo { flex: 1 1 calc(100% - 40px); }
-      .paso-acciones { width: 100%; justify-content: flex-end; }
-      .paso-row .paso-edit { flex: 1 1 calc(100% - 40px); }
-    }
-    /* Editor de paso (nuevo y edición en línea) */
-    .pe-titulo { font-size: 12px; font-weight: 600; color: var(--muted); }
-    .pe { display: flex; flex-direction: column; gap: 6px; }
-    .pe-eval {
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 8px 10px;
-      background: var(--bg);
-      border-radius: 10px;
-    }
-    .paso-row .pe-eval { background: var(--surface); }
-    .pe-fila { display: flex; align-items: center; gap: 10px; min-height: 30px; }
-    .pe-fila > span { flex: 1; font-size: 13px; color: var(--text); }
-    .pe-sub { display: none; flex-direction: column; gap: 6px; padding: 0 0 4px 0; }
-    .pe-sub.visible { display: flex; }
-    .pe-oblig {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 12px; color: var(--muted);
-      cursor: pointer; user-select: none;
-    }
-    .pe-oblig input { width: 18px; height: 18px; accent-color: var(--teal); flex-shrink: 0; }
-    .pe-err { font-size: 12px; color: var(--red); min-height: 0; }
-    .pe-err:empty { display: none; }
-    .btn-anadir-paso { align-self: flex-end; padding: 10px 16px; }
-    .pe .toggle { width: 40px; height: 24px; }
-    .pe .toggle-slider::before { width: 18px; height: 18px; }
-    .pe .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+    .sil-zona.pulso { animation: pulso 0.35s ease; }
+    @keyframes pulso { 50% { transform: translate(-50%, -50%) scale(1.18); } }
 
-    /* Etiquetas de ventana / hallazgo bajo cada paso */
-    .paso-evals { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-    .paso-eval {
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 8px;
-      background: var(--surface);
-      border: 0.5px solid var(--border);
-      color: var(--text);
+    /* Tarjetas de paso */
+    .pp-lista { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 10px; }
+    .pp-vacio { font-size: 14px; color: var(--muted); text-align: center; padding: 16px 8px; background: var(--bg); border-radius: 12px; }
+    .pp { border: 0.5px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .pp.resaltado { border-color: var(--teal); box-shadow: 0 0 0 3px rgba(13,107,83,0.15); }
+    .pp-cab { display: flex; align-items: flex-start; gap: 10px; padding: 12px 12px 8px; }
+    .pp-num {
+      width: 28px; height: 28px; border-radius: 50%; background: #111; color: white;
+      font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-    .paso-eval b { font-weight: 600; color: var(--muted); }
-    .paso-eval.imprescindible { border-color: var(--teal); }
-    .paso-eval.imprescindible::after { content: ' ★'; color: var(--teal); }
-    .proto-detalle .paso-evals { margin-top: 3px; }
-    .proto-detalle .paso-eval { background: var(--bg); }
+    .pp-tit { flex: 1; min-width: 0; }
+    .pp-texto { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.3; word-break: break-word; }
+    .pp-texto-input { width: 100%; font-size: 16px; padding: 8px 10px; border: 1.5px solid var(--teal); border-radius: 8px; font-family: var(--font); }
+    .pp-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .pp-fila { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-top: 0.5px solid var(--border); min-height: 52px; flex-wrap: wrap; }
+    .pp-etq { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; }
+    .pp-val { flex: 1; min-width: 0; font-size: 14px; color: var(--text); }
+    .pp-val.apagado { color: #aaa; text-decoration: line-through; }
+    .pp-val input { width: 100%; font-size: 16px; padding: 7px 9px; border: 1.5px solid var(--teal); border-radius: 8px; font-family: var(--font); }
+    .pp-hall { flex-direction: column; align-items: stretch; }
+    .pp-vent-val { display: flex; align-items: center; gap: 4px; min-height: 36px; }
+    .pp-val.apagado { text-decoration: none; font-style: italic; }
+    .pp-hall-cab { display: flex; align-items: center; gap: 8px; }
+    .pp-hall-cab .pp-etq { flex: 1; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-h {
+      min-height: 40px; padding: 8px 14px; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--bg);
+      font-size: 14px; font-family: var(--font); color: var(--text); cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .chip-h.sel { background: var(--teal); color: white; border-color: var(--teal); }
+    .chip-h.otro { border-style: dashed; color: var(--muted); }
+    .chip-h.otro.sel { border-style: solid; color: white; }
+    .pp-otro-input { width: 100%; margin-top: 6px; font-size: 16px; padding: 9px 10px; border: 1.5px solid var(--teal); border-radius: 8px; font-family: var(--font); }
+    .pp-pie { display: flex; gap: 6px; padding: 8px 12px 10px; border-top: 0.5px solid var(--border); }
+    .pp-pie .esp { flex: 1; }
 
-    /* Los interruptores de protocolos en verde (el rojo es para "patológico") */
-    #card-protocolos .toggle input:checked + .toggle-slider { background: var(--teal); }
-    .paso-zona.sin-zona { color: var(--muted); }
-    .paso-acciones { display: flex; gap: 4px; flex-shrink: 0; }
-    .btn-icono {
-      width: 36px; height: 36px;
-      border-radius: 9px;
-      border: 0.5px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; flex-shrink: 0; padding: 0;
-      transition: background 0.1s, color 0.1s, border-color 0.1s;
+    .btn-ico {
+      width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px;
+      border: 0.5px solid var(--border); background: var(--surface); color: var(--muted);
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .btn-icono:hover:not(:disabled) { background: var(--teal-l); color: var(--teal); border-color: var(--teal); }
-    .btn-icono.peligro:hover:not(:disabled) { background: var(--red-l); color: var(--red); border-color: var(--red); }
-    .btn-icono:disabled { opacity: 0.3; cursor: default; }
-    .paso-edit { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-    .paso-edit input[type="text"], .paso-edit select,
-    .paso-nuevo input[type="text"], .paso-nuevo select {
-      padding: 9px 10px;
-      border: 0.5px solid var(--border);
-      border-radius: 8px;
-      font-size: 14px;
-      font-family: var(--font);
-      background: var(--surface);
-      color: var(--text);
-      width: 100%;
+    .btn-ico:disabled { opacity: 0.3; cursor: default; }
+    .btn-ico.peligro { color: var(--red); }
+    .btn-ico.mini { width: 36px; height: 36px; border: none; background: none; }
+    .estrella {
+      width: 42px; height: 42px; flex-shrink: 0; border-radius: 10px; border: 0.5px solid var(--border);
+      background: var(--surface); color: #c8c8c8; font-size: 22px; line-height: 1; cursor: pointer; padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
-    .paso-edit input[type="text"]:focus, .paso-edit select:focus,
-    .paso-nuevo input[type="text"]:focus, .paso-nuevo select:focus { outline: none; border-color: var(--teal); }
-    .paso-nuevo {
-      display: flex; flex-direction: column; gap: 6px;
-      padding: 10px;
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-    }
-    .paso-nuevo-fila { display: flex; gap: 6px; }
-    .paso-nuevo-fila select { flex: 1; min-width: 0; }
-    .btn-anadir-paso {
-      padding: 9px 14px;
-      background: var(--teal); color: white;
-      border: none; border-radius: 8px;
-      font-size: 13px; font-weight: 500;
-      font-family: var(--font); cursor: pointer;
-      white-space: nowrap;
-      display: flex; align-items: center; gap: 5px;
-    }
+    .estrella.on { color: #e0a100; border-color: #f0d68a; background: #fff8e1; }
+    .estrella:disabled { opacity: 0.35; cursor: default; }
+    .leyenda { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .leyenda b { color: #e0a100; font-size: 15px; }
 
-    .sub-bloque {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      margin: -4px 0 12px 0;
-      padding: 10px 12px;
-      background: var(--bg);
-      border-radius: 10px;
+    .sw { position: relative; width: 44px; height: 26px; flex-shrink: 0; cursor: pointer; }
+    .sw input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .sw span { position: absolute; inset: 0; background: #ccc; border-radius: 13px; transition: background 0.2s; }
+    .sw span::before { content: ''; position: absolute; width: 20px; height: 20px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.2s; }
+    .sw input:checked + span { background: var(--teal); }
+    .sw input:checked + span::before { transform: translateX(18px); }
+
+    .btn-secundario {
+      width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 12px;
+      border: 1.5px dashed var(--border); background: none;
+      font-size: 14px; font-weight: 500; font-family: var(--font); color: var(--muted); cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
     }
-    .sub-bloque.visible { display: flex; }
-    .sub-bloque .campo { margin-bottom: 0; }
-    .sub-bloque .campo input[type="text"] { background: var(--surface); }
-    .sub-bloque .toggle-row { margin-bottom: 0; }
+    .diag-fila { display: flex; gap: 8px; align-items: center; }
+    .diag-fila input { flex: 1; min-width: 0; font-size: 16px; padding: 12px; border: 0.5px solid var(--border); border-radius: 10px; background: var(--bg); font-family: var(--font); }
+    .diag-fila input:focus { outline: none; border-color: var(--teal); background: var(--surface); }
+
+    details.avanzadas { border-top: 0.5px solid var(--border); padding-top: 4px; margin-bottom: 16px; }
+    details.avanzadas summary {
+      list-style: none; cursor: pointer; min-height: 46px; display: flex; align-items: center; gap: 8px;
+      font-size: 14px; font-weight: 500; color: var(--muted);
+    }
+    details.avanzadas summary::-webkit-details-marker { display: none; }
+    details.avanzadas summary svg { transition: transform 0.2s; }
+    details.avanzadas[open] summary svg { transform: rotate(90deg); }
+    .av-fila { display: flex; align-items: center; gap: 12px; min-height: 52px; margin-bottom: 8px; }
+    .av-fila > div { flex: 1; font-size: 14px; color: var(--text); }
+    .av-fila small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .btn-guardar-grande {
+      width: 100%; min-height: 52px; border: none; border-radius: 14px;
+      background: var(--teal); color: white; font-size: 16px; font-weight: 600; font-family: var(--font); cursor: pointer;
+    }
+    .btn-guardar-grande:disabled { opacity: 0.6; }
+    .pe-acciones { display: flex; flex-direction: column; gap: 8px; }
+    .pe-msg { font-size: 14px; text-align: center; min-height: 18px; }
+    .pe-msg.ok { color: var(--green); }
+    .pe-msg.err { color: var(--red); }
+    .btn-cancelar-txt { background: none; border: none; font-size: 14px; color: var(--muted); padding: 10px; cursor: pointer; font-family: var(--font); }
+
+    .editando-aviso {
+      display: none; align-items: center; gap: 8px; padding: 10px 12px;
+      background: var(--teal-l); color: var(--teal); border-radius: 10px; font-size: 14px; margin-bottom: 14px;
+    }
+    .editando-aviso.visible { display: flex; }
 
     /* Lista de protocolos guardados */
     .proto-dot { background: var(--teal); }
     .proto-badges { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 4px; }
-    .proto-badge {
-      font-size: 10px; font-weight: 500;
-      padding: 2px 7px; border-radius: 8px;
-      background: var(--teal-l); color: var(--teal);
-    }
+    .proto-badge { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 8px; background: var(--teal-l); color: var(--teal); }
     .proto-badge.nivel-medio    { background: #fef3e0; color: #7a4800; }
     .proto-badge.nivel-avanzado { background: var(--red-l); color: var(--red); }
     .proto-badge.gris           { background: #eceef1; color: var(--muted); }
-    .proto-detalle {
-      display: none;
-      border-top: 0.5px solid var(--border);
-      padding: 10px 12px;
-      font-size: 12px; color: var(--muted);
-      flex-direction: column; gap: 6px;
-    }
+    .proto-detalle { display: none; border-top: 0.5px solid var(--border); padding: 10px 12px; font-size: 13px; color: var(--muted); flex-direction: column; gap: 6px; }
     .proto-detalle.visible { display: flex; }
-    .proto-detalle ol { padding-left: 20px; display: flex; flex-direction: column; gap: 3px; color: var(--text); }
+    .proto-detalle ol { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--text); }
     .proto-detalle strong { color: var(--text); font-weight: 500; }
-
-    .editando-aviso {
-      display: none;
-      align-items: center; gap: 8px;
-      padding: 9px 12px;
-      background: var(--teal-l); color: var(--teal);
-      border-radius: 10px;
-      font-size: 13px;
-      margin-bottom: 12px;
-    }
-    .editando-aviso.visible { display: flex; }
-    .editando-aviso span { flex: 1; }
+    .proto-detalle .det-sub { display: block; font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -956,7 +895,7 @@
 
       <!-- Lista -->
       <div class="tab-seccion visible" id="proto-tab-lista">
-        <div class="card-colapsable" id="card-protocolos-lista">
+        <div class="card-colapsable abierta" id="card-protocolos-lista">
           <div class="lista-header">
             <div class="colapsable-toggle" id="protocolos-toggle">
               <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -970,121 +909,98 @@
         </div>
       </div>
 
-      <!-- Formulario crear / editar -->
+      <!-- Editor -->
       <div class="tab-seccion" id="proto-tab-form">
-        <div class="nuevo-caso-form">
+        <div class="editando-aviso" id="proto-editando-aviso">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <span id="proto-editando-texto">Editando protocolo</span>
+        </div>
 
-          <div class="editando-aviso" id="proto-editando-aviso">
-            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-            <span id="proto-editando-texto">Editando protocolo</span>
+        <!-- 1. Nombre y nivel -->
+        <div class="campo">
+          <label for="proto-nombre">Nombre del protocolo</label>
+          <input type="text" id="proto-nombre" placeholder="Ej: FAST en trauma abdominal" maxlength="120" autocomplete="off">
+        </div>
+        <div class="campo">
+          <label>Nivel</label>
+          <div class="seg" id="proto-nivel">
+            <button type="button" class="seg-btn activa" data-valor="basico">Básico</button>
+            <button type="button" class="seg-btn" data-valor="medio">Medio</button>
+            <button type="button" class="seg-btn" data-valor="avanzado">Avanzado</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="proto-caso">Empezar desde un caso clínico (opcional)</label>
+          <select id="proto-caso"><option value="">— Ninguno —</option></select>
+          <span class="campo-ayuda">Si eliges un caso, los pasos y los hallazgos se rellenan solos con sus zonas y vídeos.</span>
+        </div>
+
+        <!-- 2. Pasos -->
+        <div class="pe-bloque">
+          <div class="pe-bloque-titulo">Pasos</div>
+          <div class="pe-bloque-sub">Toca las zonas de la silueta en el orden en que se exploran. Cada zona que tocas es un paso.</div>
+          <div class="sil-marco">
+            <div class="sil-wrap" id="proto-silueta">
+              <img src="/images/silueta-anatomica.svg" alt="Silueta anatómica">
+            </div>
           </div>
 
-          <!-- Datos generales -->
-          <div class="campo">
-            <label>Nombre del protocolo</label>
-            <input type="text" id="proto-nombre" placeholder="Ej: Valoración de derrame pericárdico" maxlength="120">
+          <div class="pp-lista" id="proto-pasos"></div>
+          <button type="button" class="btn-secundario" id="btn-paso-sin-zona">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Añadir paso sin zona
+          </button>
+          <p class="campo-ayuda" style="margin-top:6px">Para pasos que no son una exploración, como "Explicar el procedimiento al paciente".</p>
+        </div>
+
+        <!-- 3. Diagnóstico final -->
+        <div class="pe-bloque">
+          <div class="pe-bloque-titulo">Diagnóstico final (opcional)</div>
+          <div class="pe-bloque-sub">Lo que el alumno debería concluir al terminar. Si lo dejas vacío, no se evalúa.</div>
+          <div class="diag-fila">
+            <input type="text" id="proto-diag" placeholder="Ej: Hemoperitoneo" autocomplete="off">
+            <button type="button" class="estrella on" id="proto-diag-estrella" aria-label="Imprescindible para aprobar">★</button>
           </div>
+          <p class="leyenda" style="margin-top:8px"><b>★</b> = imprescindible para aprobar</p>
+        </div>
+
+        <!-- 4. Opciones avanzadas -->
+        <details class="avanzadas" id="proto-avanzadas">
+          <summary>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            Opciones avanzadas
+          </summary>
           <div class="campo">
-            <label>Descripción (opcional)</label>
-            <input type="text" id="proto-desc" placeholder="Ej: Protocolo FOCUS cardíaco básico">
+            <label for="proto-desc">Descripción</label>
+            <input type="text" id="proto-desc" placeholder="Ej: Protocolo FAST de 3 ventanas" autocomplete="off">
           </div>
-          <div class="campo">
-            <label>Caso clínico vinculado (opcional)</label>
-            <select id="proto-caso"><option value="">— Ninguno —</option></select>
+          <div class="av-fila">
+            <div>Orden obligatorio<small>El alumno tiene que seguir los pasos en este orden</small></div>
+            <label class="sw"><input type="checkbox" id="proto-orden" checked><span></span></label>
           </div>
-          <div class="campo">
-            <label>Nivel</label>
-            <div class="seg" id="proto-nivel">
-              <button type="button" class="seg-btn activa" data-valor="basico">Básico</button>
-              <button type="button" class="seg-btn" data-valor="medio">Medio</button>
-              <button type="button" class="seg-btn" data-valor="avanzado">Avanzado</button>
+          <div class="campo-fila">
+            <div class="campo">
+              <label for="proto-porcentaje">% mínimo de aciertos</label>
+              <input type="number" id="proto-porcentaje" min="0" max="100" step="5" value="80" inputmode="numeric">
+            </div>
+            <div class="campo">
+              <label for="proto-tiempo">Tiempo máximo (min)</label>
+              <input type="number" id="proto-tiempo" min="0" step="0.5" placeholder="Sin límite" inputmode="decimal">
             </div>
           </div>
           <div class="campo">
-            <label>Tipo</label>
+            <label>Uso</label>
             <div class="seg" id="proto-tipo">
               <button type="button" class="seg-btn activa" data-valor="entrenamiento">Entrenamiento</button>
               <button type="button" class="seg-btn" data-valor="simulacion">Solo simulación</button>
             </div>
           </div>
+        </details>
 
-          <!-- Checklist -->
-          <div class="proto-bloque">
-            <div class="proto-bloque-titulo">Checklist</div>
-            <div class="toggle-row">
-              <div class="toggle-label">
-                Orden obligatorio
-                <small>El alumno debe seguir los pasos en este orden</small>
-              </div>
-              <label class="toggle">
-                <input type="checkbox" id="proto-orden" checked>
-                <span class="toggle-slider"></span>
-              </label>
-            </div>
-
-            <div class="pasos-lista" id="proto-pasos"></div>
-
-            <div class="paso-nuevo">
-              <div class="pe-titulo">Nuevo paso</div>
-              <div id="paso-nuevo-editor"></div>
-              <button type="button" class="btn-anadir-paso" id="btn-anadir-paso">
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                Añadir paso
-              </button>
-            </div>
-            <p class="campo-ayuda" style="margin-top:6px"><strong>Zona de la silueta:</strong> en autoentrenamiento, la app comprueba sola que el alumno pulsa esta zona (y en orden, si está activado).<br><strong>Ventana y hallazgo:</strong> los puntúa el instructor con ✓/✗ durante el entrenamiento supervisado.</p>
-          </div>
-
-          <!-- Diagnóstico final -->
-          <div class="proto-bloque">
-            <div class="proto-bloque-titulo">Diagnóstico final</div>
-
-            <div class="toggle-row">
-              <div class="toggle-label">
-                Evaluar diagnóstico
-                <small>Lo puntúa el instructor una sola vez, al terminar el caso (solo en entrenamiento supervisado)</small>
-              </div>
-              <label class="toggle">
-                <input type="checkbox" id="proto-ev-diag">
-                <span class="toggle-slider"></span>
-              </label>
-            </div>
-            <div class="sub-bloque" id="proto-diag-bloque">
-              <div class="campo">
-                <label>Diagnóstico esperado</label>
-                <input type="text" id="proto-diag-esperado" placeholder="Ej: Derrame pericárdico con taponamiento">
-              </div>
-              <div class="toggle-row">
-                <div class="toggle-label">Imprescindible para superar</div>
-                <label class="toggle">
-                  <input type="checkbox" id="proto-diag-oblig" checked>
-                  <span class="toggle-slider"></span>
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Criterios -->
-          <div class="proto-bloque">
-            <div class="proto-bloque-titulo">Criterios para superar</div>
-            <div class="campo-fila">
-              <div class="campo">
-                <label>% mínimo de aciertos</label>
-                <input type="number" id="proto-porcentaje" min="0" max="100" step="5" value="80" inputmode="numeric">
-              </div>
-              <div class="campo">
-                <label>Tiempo máximo (min, opcional)</label>
-                <input type="number" id="proto-tiempo" min="0" step="0.5" placeholder="Sin límite" inputmode="decimal">
-              </div>
-            </div>
-            <p class="campo-ayuda">Cuenta como un acierto cada paso hecho y cada ventana, hallazgo y diagnóstico correctos. Lo marcado como imprescindible tiene que estar bien siempre, aunque se llegue al porcentaje.</p>
-          </div>
-
-          <div class="edit-acciones" style="margin-top:4px;">
-            <span class="edit-msg" id="proto-msg"></span>
-            <button class="btn-cancelar-edit" id="btn-cancelar-proto">Cancelar</button>
-            <button class="btn-guardar" id="btn-guardar-proto">Guardar protocolo</button>
-          </div>
+        <div class="pe-acciones">
+          <button type="button" class="btn-guardar-grande" id="btn-guardar-proto">Guardar protocolo</button>
+          <div class="pe-msg" id="proto-msg"></div>
+          <button type="button" class="btn-cancelar-txt" id="btn-cancelar-proto">Cancelar</button>
         </div>
       </div>
     </div>
@@ -1911,44 +1827,80 @@
     // ════════════════════════════════════════════════════════════════
     // ── PROTOCOLOS ─────────────────────────────────────────────────
     // ════════════════════════════════════════════════════════════════
+    // Editor pensado para móvil/tablet: se tocan las zonas de la silueta
+    // en orden y cada zona es un paso. El hallazgo se elige entre los
+    // vídeos de esa zona; la ventana se rellena sola con la zona.
+    // Formato guardado igual que antes (lo usa la pantalla de evaluación).
+
+    // Misma silueta e iconos que el panel de control
+    const ZONAS_SILUETA = [
+      { zona: 'pulmonar-apical-d',  x: 30, y: 22, icono: 'icono-pulmon'  },
+      { zona: 'pulmonar-apical-i',  x: 70, y: 22, icono: 'icono-pulmon'  },
+      { zona: 'pulmonar-basal-d',   x: 22, y: 38, icono: 'icono-pulmon'  },
+      { zona: 'pulmonar-basal-i',   x: 78, y: 38, icono: 'icono-pulmon'  },
+      { zona: 'cardiaco-eje',       x: 55, y: 28, icono: 'icono-corazon' },
+      { zona: 'cardiaco-apical',    x: 64, y: 35, icono: 'icono-corazon' },
+      { zona: 'cardiaco-subcostal', x: 55, y: 42, icono: 'icono-corazon' },
+      { zona: 'grandes-vasos',      x: 50, y: 50, icono: 'icono-aorta'   },
+      { zona: 'morrison',           x: 28, y: 55, icono: 'icono-rinon'   },
+      { zona: 'esplenorenal',       x: 72, y: 55, icono: 'icono-rinon'   },
+      { zona: 'douglas',            x: 50, y: 64, icono: 'icono-utero'   },
+      { zona: 'venas-d',            x: 34, y: 80, icono: 'icono-aorta'   },
+      { zona: 'venas-i',            x: 66, y: 80, icono: 'icono-aorta'   }
+    ];
+
     const NIVEL_TXT = { basico: 'Básico', medio: 'Medio', avanzado: 'Avanzado' };
     const TIPO_TXT  = { entrenamiento: 'Entrenamiento', simulacion: 'Solo simulación' };
 
-    const SVG_ARRIBA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
-    const SVG_ABAJO  = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
-    const SVG_LAPIZ  = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
-    const SVG_PAPELERA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>';
-    const SVG_CHECK  = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
-    const SVG_CRUZ   = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-    const SVG_PIN    = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+    const SVG_ARRIBA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"/></svg>';
+    const SVG_ABAJO  = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+    const SVG_LAPIZ  = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+    const SVG_PAPELERA = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>';
+    const SVG_PIN    = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px;margin-right:3px"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
     const SVG_INFO   = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16.5"/><circle cx="12" cy="7.8" r="0.5" fill="currentColor" stroke="none"/></svg>';
+    const SVG_COPIA  = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>';
 
-    let protoZonas      = [];   // [{ zona, titulo }]
-    let protoCasos      = [];   // casos clínicos (para vincular)
-    let protoPasos      = [];   // pasos del formulario: [{ id, texto, zona }]
-    let protoEditandoId = null; // id del protocolo en edición, o null si es nuevo
-    let pasoEditandoIdx = -1;   // índice del paso que se está editando en línea
+    let protoCatalogo   = [];   // [{ zona, titulo, clips:[{nombre,...}] }]
+    let protoCasos      = [];
+    let protoPasos      = [];   // pasos del editor (mismo formato que se guarda)
+    let protoEditandoId = null;
+    let protoEditandoTexto = -1; // índice del paso cuyo texto se está escribiendo
+    let protoEditandoVentana = -1;
 
-    // Escapa texto para meterlo en HTML sin romper atributos (comillas, <, etc.)
     function esc(s) {
       return String(s == null ? '' : s)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-
     function tituloZona(zona) {
-      const z = protoZonas.find(x => x.zona === zona);
+      const z = protoCatalogo.find(x => x.zona === zona);
       return z ? z.titulo : zona;
     }
-
-    function opcionesZona(seleccionada) {
-      return '<option value="">Sin zona de la silueta</option>' +
-        protoZonas.map(z => `<option value="${esc(z.zona)}" ${z.zona === seleccionada ? 'selected' : ''}>${esc(z.titulo)}</option>`).join('');
+    // Hallazgos posibles de una zona = nombres de sus vídeos (sin repetir)
+    function hallazgosZona(zona) {
+      const z = protoCatalogo.find(x => x.zona === zona);
+      return z ? [...new Set(z.clips.map(c => c.nombre).filter(Boolean))] : [];
+    }
+    // Ventana por defecto: el nombre de la zona (se puede cambiar con el lápiz)
+    function ventanaPorDefecto(zona) {
+      return tituloZona(zona);
+    }
+    function nuevoId() {
+      return 'paso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    }
+    function crearPasoZona(zona, hallazgo) {
+      return {
+        id: nuevoId(),
+        texto: tituloZona(zona),
+        zona,
+        ventana:  { evaluar: true, esperada: ventanaPorDefecto(zona), obligatoria: false },
+        hallazgo: hallazgo ? { evaluar: true, esperado: hallazgo, obligatorio: false } : { evaluar: false, esperado: '', obligatorio: false }
+      };
     }
 
     async function cargarDatosProtocolo() {
-      try { protoZonas = await fetch('/api/zonas').then(r => r.json()); } catch (e) { protoZonas = []; }
-      montarEditorNuevo();
+      try { protoCatalogo = await fetch('/api/clips').then(r => r.json()); } catch (e) { protoCatalogo = []; }
+      pintarSilueta();
       await refrescarCasosProtocolo();
     }
 
@@ -1961,7 +1913,7 @@
       sel.value = protoCasos.some(c => c.id === actual) ? actual : '';
     }
 
-    // ── Selectores segmentados (nivel / tipo) ──────────────────────
+    // ── Selectores segmentados ─────────────────────────────────────
     function valorSeg(id) {
       const b = document.querySelector(`#${id} .seg-btn.activa`);
       return b ? b.dataset.valor : null;
@@ -1970,184 +1922,247 @@
       document.querySelectorAll(`#${id} .seg-btn`).forEach(b => b.classList.toggle('activa', b.dataset.valor === valor));
     }
     ['proto-nivel', 'proto-tipo'].forEach(id => {
-      document.querySelectorAll(`#${id} .seg-btn`).forEach(b => {
-        b.addEventListener('click', () => ponerSeg(id, b.dataset.valor));
-      });
+      document.querySelectorAll(`#${id} .seg-btn`).forEach(b => b.addEventListener('click', () => ponerSeg(id, b.dataset.valor)));
     });
 
-    // ── Diagnóstico final: mostrar campos al activarlo ────────────
-    function syncSubBloques() {
-      document.getElementById('proto-diag-bloque').classList.toggle('visible', document.getElementById('proto-ev-diag').checked);
-    }
-    document.getElementById('proto-ev-diag').addEventListener('change', syncSubBloques);
-
-    // ── Editor de paso (se usa para "Nuevo paso" y para editar) ───
-    // Texto + zona + ventana (opcional) + hallazgo (opcional).
-    function crearEditorPaso(p) {
-      p = p || {};
-      const v = p.ventana  || {};
-      const h = p.hallazgo || {};
-      const el = document.createElement('div');
-      el.className = 'pe';
-      el.innerHTML = `
-        <input type="text" class="pe-texto" placeholder="Ej: Colocar la sonda en el espacio de Morrison" value="${esc(p.texto)}">
-        <select class="pe-zona">${opcionesZona(p.zona)}</select>
-        <div class="pe-eval">
-          <div class="pe-fila">
-            <span>Evaluar ventana</span>
-            <label class="toggle"><input type="checkbox" class="pe-v-on" ${v.evaluar ? 'checked' : ''}><span class="toggle-slider"></span></label>
-          </div>
-          <div class="pe-sub pe-v-sub ${v.evaluar ? 'visible' : ''}">
-            <input type="text" class="pe-v-txt" placeholder="Ventana correcta. Ej: Hepatorrenal" value="${esc(v.esperada)}">
-            <label class="pe-oblig"><input type="checkbox" class="pe-v-ob" ${v.evaluar ? (v.obligatoria ? 'checked' : '') : 'checked'}> Imprescindible para superar</label>
-          </div>
-          <div class="pe-fila">
-            <span>Evaluar hallazgo</span>
-            <label class="toggle"><input type="checkbox" class="pe-h-on" ${h.evaluar ? 'checked' : ''}><span class="toggle-slider"></span></label>
-          </div>
-          <div class="pe-sub pe-h-sub ${h.evaluar ? 'visible' : ''}">
-            <input type="text" class="pe-h-txt" placeholder="Hallazgo esperado. Ej: Líquido libre" value="${esc(h.esperado)}">
-            <label class="pe-oblig"><input type="checkbox" class="pe-h-ob" ${h.evaluar ? (h.obligatorio ? 'checked' : '') : ''}> Imprescindible para superar</label>
-          </div>
-        </div>
-        <div class="pe-err"></div>`;
-      el.querySelector('.pe-v-on').addEventListener('change', e => {
-        el.querySelector('.pe-v-sub').classList.toggle('visible', e.target.checked);
-        if (e.target.checked) el.querySelector('.pe-v-txt').focus();
-      });
-      el.querySelector('.pe-h-on').addEventListener('change', e => {
-        el.querySelector('.pe-h-sub').classList.toggle('visible', e.target.checked);
-        if (e.target.checked) el.querySelector('.pe-h-txt').focus();
-      });
-      return el;
-    }
-
-    // Lee y valida un editor. Devuelve el paso o null (y pinta el error).
-    function leerEditorPaso(el, idExistente) {
-      const err = el.querySelector('.pe-err');
-      const q = s => el.querySelector(s);
-      const texto = q('.pe-texto').value.trim();
-      const vOn = q('.pe-v-on').checked, hOn = q('.pe-h-on').checked;
-      const vTxt = q('.pe-v-txt').value.trim(), hTxt = q('.pe-h-txt').value.trim();
-      err.textContent = '';
-      if (!texto)       { err.textContent = 'Escribe qué tiene que hacer el alumno en este paso'; q('.pe-texto').focus(); return null; }
-      if (vOn && !vTxt) { err.textContent = 'Indica cuál es la ventana correcta'; q('.pe-v-txt').focus(); return null; }
-      if (hOn && !hTxt) { err.textContent = 'Indica el hallazgo esperado'; q('.pe-h-txt').focus(); return null; }
-      return {
-        id: idExistente || 'paso-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        texto,
-        zona: q('.pe-zona').value || null,
-        ventana:  vOn ? { evaluar: true, esperada: vTxt, obligatoria: q('.pe-v-ob').checked } : { evaluar: false },
-        hallazgo: hOn ? { evaluar: true, esperado: hTxt, obligatorio: q('.pe-h-ob').checked } : { evaluar: false }
-      };
-    }
-
-    // Etiquetas "Ventana: X ★" / "Hallazgo: Y" para mostrar bajo un paso
-    function htmlEvalsPaso(p) {
-      const tags = [];
-      if (p.ventana && p.ventana.evaluar)
-        tags.push(`<span class="paso-eval ${p.ventana.obligatoria ? 'imprescindible' : ''}"><b>Ventana:</b> ${esc(p.ventana.esperada)}</span>`);
-      if (p.hallazgo && p.hallazgo.evaluar)
-        tags.push(`<span class="paso-eval ${p.hallazgo.obligatorio ? 'imprescindible' : ''}"><b>Hallazgo:</b> ${esc(p.hallazgo.esperado)}</span>`);
-      return tags.length ? `<div class="paso-evals">${tags.join('')}</div>` : '';
-    }
-
-    let editorNuevo = null;
-    function montarEditorNuevo() {
-      const cont = document.getElementById('paso-nuevo-editor');
-      cont.innerHTML = '';
-      editorNuevo = crearEditorPaso({});
-      cont.appendChild(editorNuevo);
-      editorNuevo.querySelector('.pe-texto').addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); anadirPaso(); }
+    // ── Silueta ────────────────────────────────────────────────────
+    function pintarSilueta() {
+      const wrap = document.getElementById('proto-silueta');
+      wrap.querySelectorAll('.sil-zona').forEach(b => b.remove());
+      ZONAS_SILUETA.forEach(z => {
+        const nums = protoPasos.map((p, i) => p.zona === z.zona ? i + 1 : null).filter(Boolean);
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sil-zona' + (nums.length ? ' usada' : '');
+        b.style.left = z.x + '%';
+        b.style.top  = z.y + '%';
+        b.dataset.zona = z.zona;
+        b.title = tituloZona(z.zona);
+        b.setAttribute('aria-label', tituloZona(z.zona));
+        b.innerHTML = `<img src="/images/${z.icono}.png" alt="">` + (nums.length ? `<span class="sil-num">${nums.join(',')}</span>` : '');
+        b.addEventListener('click', () => tocarZona(z.zona, b));
+        wrap.appendChild(b);
       });
     }
 
-    // ── Checklist: pintar, añadir, mover, editar, borrar ──────────
-    function renderPasos() {
+    function tocarZona(zona, boton) {
+      const idx = protoPasos.findIndex(p => p.zona === zona);
+      if (idx !== -1) {
+        if (!confirm(`¿Quitar el paso ${idx + 1} (${tituloZona(zona)})?`)) return;
+        protoPasos.splice(idx, 1);
+      } else {
+        protoPasos.push(crearPasoZona(zona));
+      }
+      protoEditandoTexto = protoEditandoVentana = -1;
+      renderProtocoloPasos();
+      if (idx === -1) {
+        const btn = document.querySelector(`#proto-silueta .sil-zona[data-zona="${zona}"]`);
+        if (btn) { btn.classList.add('pulso'); setTimeout(() => btn.classList.remove('pulso'), 400); }
+      }
+    }
+
+    // ── Tarjetas de pasos ──────────────────────────────────────────
+    function renderProtocoloPasos() {
+      pintarSilueta();
       const cont = document.getElementById('proto-pasos');
       if (protoPasos.length === 0) {
-        cont.innerHTML = '<div class="lista-vacia" style="padding:14px">Todavía no hay pasos. Añade el primero aquí abajo.</div>';
+        cont.innerHTML = '<div class="pp-vacio">Aún no hay pasos. Toca una zona de la silueta para añadir el primero.</div>';
         return;
       }
       cont.innerHTML = '';
-      protoPasos.forEach((p, i) => {
-        const row = document.createElement('div');
-        row.className = 'paso-row';
-
-        if (i === pasoEditandoIdx) {
-          row.innerHTML = `<span class="paso-num">${i + 1}</span><div class="paso-edit"></div>
-            <div class="paso-acciones">
-              <button type="button" class="btn-icono" data-acc="ok" title="Guardar paso">${SVG_CHECK}</button>
-              <button type="button" class="btn-icono" data-acc="cancelar" title="Cancelar">${SVG_CRUZ}</button>
-            </div>`;
-          const editor = crearEditorPaso(p);
-          row.querySelector('.paso-edit').appendChild(editor);
-          const confirmar = () => {
-            const paso = leerEditorPaso(editor, p.id);
-            if (!paso) return;
-            protoPasos[i] = paso;
-            pasoEditandoIdx = -1;
-            renderPasos();
-          };
-          row.querySelector('[data-acc="ok"]').addEventListener('click', confirmar);
-          row.querySelector('[data-acc="cancelar"]').addEventListener('click', () => { pasoEditandoIdx = -1; renderPasos(); });
-          editor.querySelector('.pe-texto').addEventListener('keydown', e => { if (e.key === 'Enter') confirmar(); });
-          cont.appendChild(row);
-          setTimeout(() => editor.querySelector('.pe-texto').focus(), 0);
-          return;
-        }
-
-        const zonaHtml = p.zona
-          ? `<span class="paso-zona">${SVG_PIN}${esc(tituloZona(p.zona))}</span>`
-          : `<span class="paso-zona sin-zona">Lo marca el instructor</span>`;
-        row.innerHTML = `
-          <span class="paso-num">${i + 1}</span>
-          <div class="paso-cuerpo">
-            <div class="paso-texto">${esc(p.texto)}</div>
-            ${zonaHtml}
-            ${htmlEvalsPaso(p)}
-          </div>
-          <div class="paso-acciones">
-            <button type="button" class="btn-icono" data-acc="subir" title="Subir" ${i === 0 ? 'disabled' : ''}>${SVG_ARRIBA}</button>
-            <button type="button" class="btn-icono" data-acc="bajar" title="Bajar" ${i === protoPasos.length - 1 ? 'disabled' : ''}>${SVG_ABAJO}</button>
-            <button type="button" class="btn-icono" data-acc="editar" title="Editar">${SVG_LAPIZ}</button>
-            <button type="button" class="btn-icono peligro" data-acc="borrar" title="Borrar">${SVG_PAPELERA}</button>
-          </div>`;
-
-        row.querySelector('[data-acc="subir"]').addEventListener('click', () => moverPaso(i, -1));
-        row.querySelector('[data-acc="bajar"]').addEventListener('click', () => moverPaso(i, +1));
-        row.querySelector('[data-acc="editar"]').addEventListener('click', () => { pasoEditandoIdx = i; renderPasos(); });
-        row.querySelector('[data-acc="borrar"]').addEventListener('click', () => {
-          if (!confirm(`¿Borrar el paso ${i + 1}?`)) return;
-          protoPasos.splice(i, 1);
-          pasoEditandoIdx = -1;
-          renderPasos();
-        });
-        cont.appendChild(row);
-      });
+      protoPasos.forEach((p, i) => cont.appendChild(tarjetaPaso(p, i)));
     }
 
-    function moverPaso(i, dir) {
+    function tarjetaPaso(p, i) {
+      const d = document.createElement('div');
+      d.className = 'pp';
+      const v = p.ventana  || (p.ventana  = { evaluar: false, esperada: '', obligatoria: false });
+      const h = p.hallazgo || (p.hallazgo = { evaluar: false, esperado: '', obligatorio: false });
+
+      // Cabecera: número + texto (editable) + subtítulo
+      const textoHtml = i === protoEditandoTexto
+        ? `<input class="pp-texto-input" value="${esc(p.texto)}" maxlength="300">`
+        : `<div class="pp-texto">${esc(p.texto)}</div>`;
+      let html = `
+        <div class="pp-cab">
+          <span class="pp-num">${i + 1}</span>
+          <div class="pp-tit">
+            ${textoHtml}
+            ${!p.zona ? '<div class="pp-sub">Sin zona · lo marca el evaluador</div>'
+              : p.texto !== tituloZona(p.zona) ? `<div class="pp-sub">${SVG_PIN}${esc(tituloZona(p.zona))}</div>` : ''}
+          </div>
+          <button type="button" class="btn-ico mini" data-acc="texto" aria-label="Cambiar texto del paso">${SVG_LAPIZ}</button>
+        </div>`;
+
+      if (p.zona) {
+        // Ventana: interruptor + texto (editable) + ★
+        const ventanaHtml = i === protoEditandoVentana
+          ? `<input value="${esc(v.esperada)}" maxlength="300">`
+          : esc(v.esperada || ventanaPorDefecto(p.zona));
+        html += `
+        <div class="pp-fila pp-hall">
+          <div class="pp-hall-cab">
+            <label class="sw" aria-label="Evaluar ventana"><input type="checkbox" data-acc="v-on" ${v.evaluar ? 'checked' : ''}><span></span></label>
+            <span class="pp-etq">Ventana</span>
+            <button type="button" class="estrella ${v.evaluar && v.obligatoria ? 'on' : ''}" data-acc="v-star" ${v.evaluar ? '' : 'disabled'} aria-label="Ventana imprescindible">★</button>
+          </div>
+          <div class="pp-vent-val">
+            <span class="pp-val ${v.evaluar ? '' : 'apagado'}">${v.evaluar ? ventanaHtml : 'No se evalúa'}</span>
+            ${v.evaluar && i !== protoEditandoVentana ? `<button type="button" class="btn-ico mini" data-acc="v-txt" aria-label="Cambiar ventana">${SVG_LAPIZ}</button>` : ''}
+          </div>
+        </div>`;
+
+        // Hallazgo: botones con los vídeos de la zona + "Otro…" + ★
+        const opciones = hallazgosZona(p.zona);
+        const esOtro = h.evaluar && (h._otro || !opciones.includes(h.esperado));
+        html += `
+        <div class="pp-fila pp-hall">
+          <div class="pp-hall-cab">
+            <span class="pp-etq">Hallazgo esperado</span>
+            <button type="button" class="estrella ${h.evaluar && h.obligatorio ? 'on' : ''}" data-acc="h-star" ${h.evaluar ? '' : 'disabled'} aria-label="Hallazgo imprescindible">★</button>
+          </div>
+          <div class="chips">
+            ${opciones.map(o => `<button type="button" class="chip-h ${h.evaluar && !esOtro && h.esperado === o ? 'sel' : ''}" data-hallazgo="${esc(o)}">${esc(o)}</button>`).join('')}
+            <button type="button" class="chip-h otro ${esOtro ? 'sel' : ''}" data-acc="h-otro">Otro…</button>
+          </div>
+          ${esOtro ? `<input class="pp-otro-input" value="${esc(h.esperado)}" placeholder="Escribe el hallazgo" maxlength="300">` : ''}
+        </div>`;
+      }
+
+      html += `
+        <div class="pp-pie">
+          <button type="button" class="btn-ico" data-acc="subir" aria-label="Subir paso" ${i === 0 ? 'disabled' : ''}>${SVG_ARRIBA}</button>
+          <button type="button" class="btn-ico" data-acc="bajar" aria-label="Bajar paso" ${i === protoPasos.length - 1 ? 'disabled' : ''}>${SVG_ABAJO}</button>
+          <span class="esp"></span>
+          <button type="button" class="btn-ico peligro" data-acc="borrar" aria-label="Quitar paso">${SVG_PAPELERA}</button>
+        </div>`;
+      d.innerHTML = html;
+
+      const q = sel => d.querySelector(sel);
+      const on = (acc, fn) => { const el = q(`[data-acc="${acc}"]`); if (el) el.addEventListener(el.type === 'checkbox' ? 'change' : 'click', fn); };
+
+      // Texto del paso
+      on('texto', () => { protoEditandoTexto = protoEditandoTexto === i ? -1 : i; renderProtocoloPasos(); });
+      const inpTexto = q('.pp-texto-input');
+      if (inpTexto) {
+        setTimeout(() => { inpTexto.focus(); inpTexto.select(); }, 0);
+        let cerrado = false;
+        const cerrar = (diferido) => {
+          if (cerrado) return; cerrado = true;
+          const t = inpTexto.value.trim(); if (t) p.texto = t;
+          // Diferido al perder el foco: deja que el toque en otro botón llegue antes de repintar
+          const fin = () => { if (protoEditandoTexto === i) protoEditandoTexto = -1; renderProtocoloPasos(); };
+          diferido ? setTimeout(fin, 150) : fin();
+        };
+        inpTexto.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cerrar(false); } });
+        inpTexto.addEventListener('blur', () => cerrar(true));
+      }
+
+      // Ventana
+      on('v-on', e => {
+        v.evaluar = e.target.checked;
+        if (v.evaluar && !v.esperada) v.esperada = ventanaPorDefecto(p.zona);
+        if (!v.evaluar) v.obligatoria = false;
+        renderProtocoloPasos();
+      });
+      on('v-txt', () => { protoEditandoVentana = i; renderProtocoloPasos(); });
+      on('v-star', () => { v.obligatoria = !v.obligatoria; renderProtocoloPasos(); });
+      const inpV = i === protoEditandoVentana ? q('.pp-val input') : null;
+      if (inpV) {
+        setTimeout(() => { inpV.focus(); inpV.select(); }, 0);
+        let cerrado = false;
+        const cerrar = (diferido) => {
+          if (cerrado) return; cerrado = true;
+          v.esperada = inpV.value.trim() || ventanaPorDefecto(p.zona);
+          const fin = () => { if (protoEditandoVentana === i) protoEditandoVentana = -1; renderProtocoloPasos(); };
+          diferido ? setTimeout(fin, 150) : fin();
+        };
+        inpV.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cerrar(false); } });
+        inpV.addEventListener('blur', () => cerrar(true));
+      }
+
+      // Hallazgo
+      d.querySelectorAll('.chip-h[data-hallazgo]').forEach(c => c.addEventListener('click', () => {
+        const valor = c.dataset.hallazgo;
+        const yaSel = h.evaluar && !h._otro && h.esperado === valor;
+        if (yaSel) { h.evaluar = false; h.esperado = ''; h.obligatorio = false; }
+        else { h.evaluar = true; h.esperado = valor; }
+        delete h._otro;
+        renderProtocoloPasos();
+      }));
+      on('h-otro', () => {
+        const opciones = hallazgosZona(p.zona);
+        const activo = h.evaluar && (h._otro || !opciones.includes(h.esperado));
+        if (activo) { h.evaluar = false; h.esperado = ''; h.obligatorio = false; delete h._otro; }
+        else { h.evaluar = true; h.esperado = ''; h._otro = true; }
+        renderProtocoloPasos();
+        if (!activo) { const inp = document.querySelectorAll('#proto-pasos .pp')[i].querySelector('.pp-otro-input'); if (inp) inp.focus(); }
+      });
+      const inpOtro = q('.pp-otro-input');
+      if (inpOtro) inpOtro.addEventListener('input', () => { h.esperado = inpOtro.value; h._otro = true; });
+      on('h-star', () => { h.obligatorio = !h.obligatorio; renderProtocoloPasos(); });
+
+      // Orden y borrar
+      on('subir', () => moverPasoProto(i, -1));
+      on('bajar', () => moverPasoProto(i, +1));
+      on('borrar', () => {
+        if (!confirm(`¿Quitar el paso ${i + 1}?`)) return;
+        protoPasos.splice(i, 1);
+        protoEditandoTexto = protoEditandoVentana = -1;
+        renderProtocoloPasos();
+      });
+      return d;
+    }
+
+    function moverPasoProto(i, dir) {
       const j = i + dir;
       if (j < 0 || j >= protoPasos.length) return;
       [protoPasos[i], protoPasos[j]] = [protoPasos[j], protoPasos[i]];
-      pasoEditandoIdx = -1;
-      renderPasos();
+      protoEditandoTexto = protoEditandoVentana = -1;
+      renderProtocoloPasos();
+      const tarjeta = document.querySelectorAll('#proto-pasos .pp')[j];
+      if (tarjeta) {
+        tarjeta.classList.add('resaltado');
+        setTimeout(() => tarjeta.classList.remove('resaltado'), 700);
+        tarjeta.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }
     }
 
-    function anadirPaso() {
-      const paso = leerEditorPaso(editorNuevo);
-      if (!paso) return;
-      protoPasos.push(paso);
-      renderPasos();
-      montarEditorNuevo();   // editor limpio para el siguiente paso
-      editorNuevo.querySelector('.pe-texto').focus();
-    }
-    document.getElementById('btn-anadir-paso').addEventListener('click', anadirPaso);
+    // Paso sin zona: se crea y se abre directamente para escribir su texto
+    document.getElementById('btn-paso-sin-zona').addEventListener('click', () => {
+      protoPasos.push({
+        id: nuevoId(), texto: 'Nuevo paso', zona: null,
+        ventana: { evaluar: false, esperada: '', obligatoria: false },
+        hallazgo: { evaluar: false, esperado: '', obligatorio: false }
+      });
+      protoEditandoTexto = protoPasos.length - 1;
+      protoEditandoVentana = -1;
+      renderProtocoloPasos();
+    });
 
-    // ── Formulario: leer / rellenar / limpiar ──────────────────────
+    // ── Empezar desde un caso clínico ──────────────────────────────
+    document.getElementById('proto-caso').addEventListener('change', e => {
+      const caso = protoCasos.find(c => c.id === e.target.value);
+      if (!caso) return;
+      if (protoPasos.length && !confirm('¿Sustituir los pasos actuales por los del caso clínico?')) return;
+      const vistas = new Set();
+      protoPasos = [];
+      (caso.clips || []).forEach(c => {
+        if (!c.zona || vistas.has(c.zona)) return;
+        vistas.add(c.zona);
+        protoPasos.push(crearPasoZona(c.zona, c.nombre));
+      });
+      if (!document.getElementById('proto-nombre').value.trim()) document.getElementById('proto-nombre').value = caso.nombre;
+      protoEditandoTexto = protoEditandoVentana = -1;
+      renderProtocoloPasos();
+    });
+
+    // ── Diagnóstico final ──────────────────────────────────────────
+    document.getElementById('proto-diag-estrella').addEventListener('click', e => e.currentTarget.classList.toggle('on'));
+
+    // ── Leer / rellenar / limpiar el formulario ────────────────────
     function leerFormularioProtocolo() {
+      const diag = document.getElementById('proto-diag').value.trim();
       return {
         id:          protoEditandoId || undefined,
         nombre:      document.getElementById('proto-nombre').value.trim(),
@@ -2156,13 +2171,19 @@
         nivel:       valorSeg('proto-nivel'),
         tipo:        valorSeg('proto-tipo'),
         ordenObligatorio: document.getElementById('proto-orden').checked,
-        pasos:       protoPasos.map(p => ({ id: p.id, texto: p.texto, zona: p.zona, ventana: p.ventana, hallazgo: p.hallazgo })),
+        pasos: protoPasos.map(p => ({
+          id: p.id, texto: p.texto, zona: p.zona,
+          ventana:  p.zona && p.ventana.evaluar
+            ? { evaluar: true, esperada: (p.ventana.esperada || ventanaPorDefecto(p.zona)).trim(), obligatoria: !!p.ventana.obligatoria }
+            : { evaluar: false },
+          hallazgo: p.hallazgo.evaluar
+            ? { evaluar: true, esperado: String(p.hallazgo.esperado || '').trim(), obligatorio: !!p.hallazgo.obligatorio }
+            : { evaluar: false }
+        })),
         evaluacion: {
-          diagnostico: {
-            evaluar:     document.getElementById('proto-ev-diag').checked,
-            esperado:    document.getElementById('proto-diag-esperado').value.trim(),
-            obligatorio: document.getElementById('proto-diag-oblig').checked
-          }
+          diagnostico: diag
+            ? { evaluar: true, esperado: diag, obligatorio: document.getElementById('proto-diag-estrella').classList.contains('on') }
+            : { evaluar: false }
         },
         criterios: {
           porcentajeMinimo: document.getElementById('proto-porcentaje').value,
@@ -2180,22 +2201,25 @@
       ponerSeg('proto-nivel', p.nivel || 'basico');
       ponerSeg('proto-tipo',  p.tipo  || 'entrenamiento');
       document.getElementById('proto-orden').checked = p.ordenObligatorio !== false;
-      protoPasos = (p.pasos || []).map(x => JSON.parse(JSON.stringify(x)));
-      pasoEditandoIdx = -1;
-      document.getElementById('proto-ev-diag').checked          = !!d.evaluar;
-      document.getElementById('proto-diag-esperado').value      = d.esperado || '';
-      document.getElementById('proto-diag-oblig').checked       = d.evaluar ? d.obligatorio !== false : true;
+      protoPasos = (p.pasos || []).map(x => {
+        const c = JSON.parse(JSON.stringify(x));
+        c.ventana  = c.ventana  && c.ventana.evaluar  ? c.ventana  : { evaluar: false, esperada: '', obligatoria: false };
+        c.hallazgo = c.hallazgo && c.hallazgo.evaluar ? c.hallazgo : { evaluar: false, esperado: '', obligatorio: false };
+        return c;
+      });
+      protoEditandoTexto = protoEditandoVentana = -1;
+      document.getElementById('proto-diag').value = d.evaluar ? (d.esperado || '') : '';
+      document.getElementById('proto-diag-estrella').classList.toggle('on', d.evaluar ? d.obligatorio !== false : true);
       document.getElementById('proto-porcentaje').value = cr.porcentajeMinimo != null ? cr.porcentajeMinimo : 80;
       document.getElementById('proto-tiempo').value     = cr.tiempoMaxMin || '';
-      syncSubBloques();
-      renderPasos();
+      document.getElementById('proto-avanzadas').open = false;
+      renderProtocoloPasos();
     }
 
     function limpiarFormularioProtocolo() {
       protoEditandoId = null;
       rellenarFormularioProtocolo({ nivel: 'basico', tipo: 'entrenamiento', ordenObligatorio: true, pasos: [] });
-      montarEditorNuevo();
-      document.getElementById('proto-msg').textContent  = '';
+      document.getElementById('proto-msg').textContent = '';
       document.getElementById('proto-editando-aviso').classList.remove('visible');
       document.getElementById('proto-tab-form-btn').textContent = '+ Nuevo protocolo';
       document.getElementById('btn-guardar-proto').textContent  = 'Guardar protocolo';
@@ -2211,10 +2235,11 @@
     }
     document.getElementById('proto-tab-lista-btn').addEventListener('click', () => mostrarTabProtocolos('lista'));
     document.getElementById('proto-tab-form-btn').addEventListener('click', () => {
-      refrescarCasosProtocolo();   // por si se ha creado un caso nuevo en esta misma visita
+      refrescarCasosProtocolo();
       mostrarTabProtocolos('form');
     });
     document.getElementById('btn-cancelar-proto').addEventListener('click', () => {
+      if (protoPasos.length && !confirm('¿Salir sin guardar? Se perderán los cambios.')) return;
       limpiarFormularioProtocolo();
       mostrarTabProtocolos('lista');
     });
@@ -2224,20 +2249,19 @@
 
     // ── Guardar ────────────────────────────────────────────────────
     document.getElementById('btn-guardar-proto').addEventListener('click', async () => {
-      const msg  = document.getElementById('proto-msg');
-      const btn  = document.getElementById('btn-guardar-proto');
-      if (pasoEditandoIdx !== -1) { msg.textContent = 'Termina de editar el paso abierto'; msg.className = 'edit-msg err'; return; }
-      if (editorNuevo && editorNuevo.querySelector('.pe-texto').value.trim()) {
-        msg.textContent = 'Tienes un paso sin añadir: pulsa "Añadir paso" o bórralo'; msg.className = 'edit-msg err'; return;
-      }
-      const datos = leerFormularioProtocolo();
-      if (!datos.nombre)           { msg.textContent = 'El protocolo necesita un nombre'; msg.className = 'edit-msg err'; return; }
-      if (datos.pasos.length === 0){ msg.textContent = 'Añade al menos un paso al checklist'; msg.className = 'edit-msg err'; return; }
-      if (datos.evaluacion.diagnostico.evaluar && !datos.evaluacion.diagnostico.esperado) {
-        msg.textContent = 'Indica el diagnóstico esperado'; msg.className = 'edit-msg err'; return;
-      }
+      const msg = document.getElementById('proto-msg');
+      const btn = document.getElementById('btn-guardar-proto');
+      const error = t => { msg.textContent = t; msg.className = 'pe-msg err'; };
+      // Cerrar cualquier campo que se esté escribiendo
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 
-      msg.textContent = 'Guardando...'; msg.className = 'edit-msg';
+      const datos = leerFormularioProtocolo();
+      if (!datos.nombre) { error('Ponle un nombre al protocolo'); document.getElementById('proto-nombre').focus(); return; }
+      if (datos.pasos.length === 0) { error('Toca al menos una zona de la silueta para añadir un paso'); return; }
+      const sinHallazgo = datos.pasos.findIndex(p => p.hallazgo.evaluar && !p.hallazgo.esperado);
+      if (sinHallazgo !== -1) { error(`Paso ${sinHallazgo + 1}: escribe el hallazgo o quita "Otro…"`); return; }
+
+      msg.textContent = 'Guardando...'; msg.className = 'pe-msg';
       btn.disabled = true;
       try {
         const resp = await fetch('/api/admin/protocolos', {
@@ -2247,18 +2271,19 @@
         });
         const json = await resp.json();
         if (json.ok) {
-          msg.textContent = '¡Protocolo guardado!'; msg.className = 'edit-msg ok';
+          msg.textContent = 'Protocolo guardado'; msg.className = 'pe-msg ok';
           setTimeout(() => {
             limpiarFormularioProtocolo();
             mostrarTabProtocolos('lista');
             document.getElementById('card-protocolos-lista').classList.add('abierta');
             cargarListaProtocolos();
-          }, 700);
+            document.getElementById('card-protocolos').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 600);
         } else {
-          msg.textContent = 'Error: ' + json.error; msg.className = 'edit-msg err';
+          error('No se ha podido guardar: ' + json.error);
         }
       } catch (e) {
-        msg.textContent = 'Error de conexión'; msg.className = 'edit-msg err';
+        error('Sin conexión con el servidor. Inténtalo de nuevo.');
       } finally {
         btn.disabled = false;
       }
@@ -2273,28 +2298,38 @@
         const protocolos = await fetch('/api/admin/protocolos').then(r => r.json());
         contador.textContent = protocolos.length + (protocolos.length === 1 ? ' protocolo' : ' protocolos');
         if (protocolos.length === 0) {
-          lista.innerHTML = '<div class="lista-vacia">No hay protocolos guardados.<br>Usa la pestaña "+ Nuevo protocolo" para crear uno.</div>';
+          lista.innerHTML = '<div class="lista-vacia">Todavía no hay protocolos.<br>Pulsa "+ Nuevo protocolo" para crear el primero.</div>';
           return;
         }
         lista.innerHTML = '';
-        protocolos
-          .slice()
-          .sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
+        protocolos.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'))
           .forEach(p => lista.appendChild(itemProtocolo(p)));
       } catch (e) {
-        lista.innerHTML = '<div class="lista-vacia">Error cargando los protocolos.</div>';
+        lista.innerHTML = '<div class="lista-vacia">No se han podido cargar los protocolos.</div>';
       }
+    }
+
+    function abrirEnEditor(p, comoCopia) {
+      protoEditandoId = comoCopia ? null : p.id;
+      const copia = comoCopia
+        ? { ...JSON.parse(JSON.stringify(p)), nombre: p.nombre + ' (copia)', pasos: (p.pasos || []).map(x => ({ ...x, id: nuevoId() })) }
+        : p;
+      rellenarFormularioProtocolo(copia);
+      document.getElementById('proto-msg').textContent = '';
+      document.getElementById('proto-editando-texto').textContent = comoCopia ? 'Copia de: ' + p.nombre : 'Editando: ' + p.nombre;
+      document.getElementById('proto-editando-aviso').classList.add('visible');
+      document.getElementById('proto-tab-form-btn').textContent = comoCopia ? 'Copia' : 'Editar protocolo';
+      document.getElementById('btn-guardar-proto').textContent  = comoCopia ? 'Guardar copia' : 'Guardar cambios';
+      mostrarTabProtocolos('form');
+      document.getElementById('card-protocolos').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function itemProtocolo(p) {
       const caso = p.casoId ? protoCasos.find(c => c.id === p.casoId) : null;
-      const ev = p.evaluacion || {};
+      const d  = (p.evaluacion || {}).diagnostico || {};
       const cr = p.criterios || {};
       const nPasos = (p.pasos || []).length;
-
-      const evaluaciones = [];
-      if (ev.diagnostico && ev.diagnostico.evaluar)
-        evaluaciones.push(`Diagnóstico final: <strong>${esc(ev.diagnostico.esperado)}</strong>${ev.diagnostico.obligatorio ? ' (imprescindible)' : ''}`);
+      const star = on => on ? ' ★' : '';
 
       const item = document.createElement('div');
       item.className = 'caso-item';
@@ -2306,53 +2341,44 @@
             <div class="caso-desc">${nPasos} ${nPasos === 1 ? 'paso' : 'pasos'}${p.casoId ? ' · ' + (caso ? esc(caso.nombre) : 'caso eliminado') : ''}</div>
             <div class="proto-badges">
               <span class="proto-badge nivel-${esc(p.nivel)}">${NIVEL_TXT[p.nivel] || esc(p.nivel)}</span>
-              <span class="proto-badge gris">${TIPO_TXT[p.tipo] || esc(p.tipo)}</span>
-              ${p.ordenObligatorio ? '<span class="proto-badge gris">Orden fijo</span>' : ''}
+              ${p.tipo === 'simulacion' ? '<span class="proto-badge gris">Solo simulación</span>' : ''}
             </div>
           </div>
           <div class="caso-acciones">
-            <button class="btn-info-caso" title="Ver detalle">${SVG_INFO}</button>
-            <button class="btn-editar-caso" title="Editar protocolo">${SVG_LAPIZ}</button>
-            <button class="btn-borrar" title="Eliminar protocolo">${SVG_PAPELERA}</button>
+            <button class="btn-info-caso" title="Ver pasos">${SVG_INFO}</button>
+            <button class="btn-editar-caso" data-acc="duplicar" title="Duplicar">${SVG_COPIA}</button>
+            <button class="btn-editar-caso" data-acc="editar" title="Editar">${SVG_LAPIZ}</button>
+            <button class="btn-borrar" title="Eliminar">${SVG_PAPELERA}</button>
           </div>
         </div>
         <div class="proto-detalle">
           ${p.descripcion ? `<div>${esc(p.descripcion)}</div>` : ''}
-          <ol>${(p.pasos || []).map(x => `<li>${esc(x.texto)}${x.zona ? ` <span class="paso-zona">${SVG_PIN}${esc(tituloZona(x.zona))}</span>` : ''}${htmlEvalsPaso(x)}</li>`).join('')}</ol>
-          ${evaluaciones.map(e => `<div>${e}</div>`).join('')}
-          <div>Para superar: <strong>${cr.porcentajeMinimo != null ? cr.porcentajeMinimo : 80}%</strong> de aciertos y todo lo marcado con ★${cr.tiempoMaxMin ? ` en menos de <strong>${esc(cr.tiempoMaxMin)} min</strong>` : ''}</div>
+          <ol>${(p.pasos || []).map(x => `<li>${esc(x.texto)}
+            ${x.ventana && x.ventana.evaluar ? `<span class="det-sub">Ventana: ${esc(x.ventana.esperada)}${star(x.ventana.obligatoria)}</span>` : ''}
+            ${x.hallazgo && x.hallazgo.evaluar ? `<span class="det-sub">Hallazgo: ${esc(x.hallazgo.esperado)}${star(x.hallazgo.obligatorio)}</span>` : ''}
+          </li>`).join('')}</ol>
+          ${d.evaluar ? `<div>Diagnóstico final: <strong>${esc(d.esperado)}</strong>${star(d.obligatorio)}</div>` : ''}
+          <div>Para aprobar: <strong>${cr.porcentajeMinimo != null ? cr.porcentajeMinimo : 80}%</strong> de aciertos y todo lo marcado con ★${cr.tiempoMaxMin ? `, en menos de <strong>${esc(cr.tiempoMaxMin)} min</strong>` : ''}</div>
         </div>`;
 
-      item.querySelector('.btn-info-caso').addEventListener('click', () => {
-        item.querySelector('.proto-detalle').classList.toggle('visible');
-      });
-      item.querySelector('.btn-editar-caso').addEventListener('click', async () => {
-        await refrescarCasosProtocolo();
-        protoEditandoId = p.id;
-        rellenarFormularioProtocolo(p);
-        document.getElementById('proto-msg').textContent = '';
-        document.getElementById('proto-editando-texto').textContent = 'Editando: ' + p.nombre;
-        document.getElementById('proto-editando-aviso').classList.add('visible');
-        document.getElementById('proto-tab-form-btn').textContent = 'Editar protocolo';
-        document.getElementById('btn-guardar-proto').textContent  = 'Guardar cambios';
-        mostrarTabProtocolos('form');
-        document.getElementById('card-protocolos').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
+      item.querySelector('.btn-info-caso').addEventListener('click', () => item.querySelector('.proto-detalle').classList.toggle('visible'));
+      item.querySelector('[data-acc="editar"]').addEventListener('click', async () => { await refrescarCasosProtocolo(); abrirEnEditor(p, false); });
+      item.querySelector('[data-acc="duplicar"]').addEventListener('click', async () => { await refrescarCasosProtocolo(); abrirEnEditor(p, true); });
       item.querySelector('.btn-borrar').addEventListener('click', () => borrarProtocolo(p));
       return item;
     }
 
     async function borrarProtocolo(p) {
-      if (!confirm(`¿Eliminar el protocolo "${p.nombre}"? Esta acción no se puede deshacer.`)) return;
+      if (!confirm(`¿Eliminar el protocolo "${p.nombre}"? No se puede deshacer.`)) return;
       try {
         const resp = await fetch('/api/admin/protocolos/' + encodeURIComponent(p.id), { method: 'DELETE' });
         const json = await resp.json();
         if (json.ok) {
           if (protoEditandoId === p.id) limpiarFormularioProtocolo();
           cargarListaProtocolos();
-        } else alert('Error al borrar: ' + json.error);
+        } else alert('No se ha podido borrar: ' + json.error);
       } catch (e) {
-        alert('Error de conexión');
+        alert('Sin conexión con el servidor.');
       }
     }
 
@@ -2360,8 +2386,8 @@
     cargarZonas();
     cargarListaClips();
     cargarListaCasos();
-    renderPasos();
-    cargarDatosProtocolo().then(cargarListaProtocolos);
+    renderProtocoloPasos();
+    cargarDatosProtocolo().then(() => { renderProtocoloPasos(); cargarListaProtocolos(); });
   </script>
 </body>
 </html>
